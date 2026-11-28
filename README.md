@@ -83,7 +83,7 @@ the hashed blob. For example:
 #include <FileMan>
 
 int main(int argc, char *argv[]) {
-  QCoreApplication app(argc, argv);
+  QCoreApplication app{ argc, argv };
   QCoreApplication::setApplicationName("myapp");
   FileMan fileman;
 
@@ -114,10 +114,10 @@ $ ./myapp
 Saved location: file:///home/user/.local/share/myapp/store/audios/MyAudio.ogg
 ```
 
-This returned URL is what the implementing application uses to process the file, e.g. removing it at
-a later time using [_rmFile()_](#rmfile-1). The last two components of this URL identify the file's
-category and name within the store, resembling the _RESTful member-type_ convention. Refer to
-[Member Type Documentation](#member-type-documentation) &
+This returned URL is what the implementing application uses to process the file, e.g. playing the
+audio or removing it at a later time using [_rmFile()_](#rmfile-1). The last two components of this
+URL identify the file's category and name within the store, resembling the _RESTful member-type_
+convention. Refer to [Member Type Documentation](#member-type-documentation) &
 [Member Function Documentation](#member-function-documentation) for further details.
 
 ### Security-by-design
@@ -136,10 +136,10 @@ application. These include, but are not limited to:
 - Rejecting crafted symlinks that point outside the designated store.
 
 Throughout this process, FileMan adheres to the principle of least privilege and _RAII_ (Resource
-Acquisition Is Initialization) to ensure resources are cleanly managed. Any stale, corrupted, or
-invalid files encountered during the operation are safely pruned. Consequently, if a user manually
-places or removes files in the store outside of the provided APIs, FileMan may delete or ignore
-them. This is intended by-design to maintain absolute store integrity.
+Acquisition Is Initialization) to ensure resources are cleanly and efficiently managed. Any stale,
+corrupted, or invalid files encountered during the operation are safely pruned. Consequently, if
+anyone happens to manually place or remove files in the store outside of the provided APIs, FileMan
+may delete or ignore them. This is intended by-design to maintain absolute store integrity.
 
 > [!Important]
 >
@@ -150,38 +150,31 @@ them. This is intended by-design to maintain absolute store integrity.
 
 ### Performance
 
-FileMan doesn't rely on any persistent file for registering its state - it's _stateless_ by design.
-It instead relies on a fast, O(1) in-memory cache (a dictionary) representing the current store
-state. This cache bypasses the majority of expensive disk I/O operations, such as reverse lookups of
-a hashed blob for existing symlinks. To ensure absolute reliability, this in-memory cache is
-validated against the on-disk store state with minimal O(1) I/O checks before being fully trusted.
-Despite this caching layer, FileMan's memory footprint remains exceptionally low, making it reliable
-even on resource-constrained embedded systems.
+FileMan does not rely on any persistent file for registering its state - it's _stateless_ by design.
+It instead relies on a fast, constant-time in-memory cache (a dictionary) representing the current
+store state. This cache bypasses the majority of expensive disk I/O operations, such as reverse
+lookups of a hashed blob for existing symlinks. To ensure absolute reliability, this in-memory cache
+is validated against the on-disk store state with minimal constant-time I/O checks before being
+fully trusted. Despite this caching layer, FileMan's memory footprint remains exceptionally low,
+making it reliable even on resource-constrained embedded systems.
 
 ### Efficiency & Reliability
 
-FileMan adopts opportunistic efficiency on both its internal and public API routines. If such
+FileMan adopts efficiency on both its internal and public API routines whenever feasible. If such
 attempts fail, fall-backs are implemented to ensure operations are still reliable and seemless. For
 further details on the design, see [_addFile()_](#addfile-1), [_refreshStore()_](#refreshstore) &
 [_rmFile()_](#rmfile-1).
 
-The code is intended to be C++20 standardized and Qt >= 6.12 compatible.
-
-> [!Warning]
->
-> FileMan may abort fatally if `<APPNAME>` resolves empty. Please ensure your implementation at
-> least has `QCoreApplication::applicationName()` set and instantiate FileMan only after that.
-
 ### The Singleton Design
 
-Explicit instantiation is required as usual to access members other than static. FileMan being a
-singleton means only one instance can ever exist per process, and it's the first created instance.
-Attempt to create a second FileMan instance will abort fatally. However, the already-created
-instance can be referred externally without holding reference through `FileMan::instance()`:
+FileMan being a singleton means only one instance can ever exist per process, and it's the first
+created instance. Explicit instantiation is required as usual to access members other than static.
+Attempt to create a second FileMan instance however will abort fatally. To access the
+already-created instance externally without holding reference, use [instance()](#instance):
 
 ```cpp
 // A cleanup routine connected elsewhere, with no `fileman` in scope
-void onAboutToQuit() {
+void SomeClass::onAboutToQuit() {
 
   // FileMan localMan; <-- WRONG! will abort fatally
 
@@ -193,12 +186,12 @@ void onAboutToQuit() {
 }
 
 int main(int argc, char *argv[]) {
-  QCoreApplication app(argc, argv);
+  QCoreApplication app{ argc, argv };
   QCoreApplication::setApplicationName("myapp");
 
   FileMan fileman; // the one and only instance, held locally here
 
-  QObject::connect(&app, &QCoreApplication::aboutToQuit, &onAboutToQuit);
+  QObject::connect(&app, &QCoreApplication::aboutToQuit, &SomeClass, &onAboutToQuit);
 
   return app.exec();
 }
@@ -209,50 +202,46 @@ discouraged, instantiation is necessary for embedding FileMan's context properti
 namespace root. The recommended method is to use FileMan as a QML module which is detailed in
 [QML Integration Guide](#qml-integration) section.
 
-### Thread safety
+### Thread safety & Reentrancy
 
-FileMan doesn't use concurrency in-code, however, it is possible to async-call FileMan's public
-APIs. To guarantee thread safety, FileMan acquires exclusive read/write locks on both the on-disk
-store and the in-memory cache dictionaries before performing sensitive operations. These locks are
-released at the earliest possible moment to prevent bottlenecks and mitigate deadlocks or race
-conditions.
+FileMan internal operations are largely serialized. It is still possible however, to call FileMan's
+public APIs asynchronously. To guarantee thread safety, FileMan acquires exclusive thread locks on
+both the on-disk store and its memory state shortly before performing sensitive operations which are
+conveniently released at the earliest possible moment to prevent bottlenecks and mitigate deadlocks
+or race conditions.
 
-### Reentrancy
-
-FileMan is not designed to be reentrant. APIs therefore cannot be recursively called nor re-entered
-from the same thread before a previous call returns.
-
-FileMan shouldn't be sub-classed. Although it's not defined to be a leaf class, the QML singleton
-registration mechanism is Qt-internal and the class remains a leaf type with respect to its public
-API. Consumers are therefore strongly advised against it.
+Despite so, FileMan is not designed to be reentrant nor derived from. Calling its APIs recursively
+or re-entering from the same thread is not supported and may have unknown consequences, e.g.
+deadlocks.
 
 ### Stability
 
-FileMan is API-stable as of current version and is also expected to be ABI-stable within a major
-version. ABI-stability however, is still not proven yet, testers are called for. Proposed LTS
-release models are in consideration and planned to be maintained for three-years at least.
+Release model follows semantic versioning. FileMan is expected to be both API & ABI-stable within a
+major version. API stability mostly carries across major versions, ABI-stability however, is still
+not concretely proven yet, testers are called for. Proposed LTS release models are in consideration
+and planned to be maintained for three-years at least.
 
 ### RESTful API resemblance
 
 Although FileMan doesn't work with network-bound/web URLs yet, the input/output of the APIs closely
-follow REST member ADD/DELETE API conventions (e.g. [addFile()](#addfile-1), [rmFile()](#rmfile-1)).
-Network-bound/web URL support are in the plans. If it's rather preferred otherwise, FileMan's APIs
-can still be operated with classic syntax model using IDs.
+follow REST member ADD/DELETE API conventions already (e.g. [addFile()](#addfile-1),
+[rmFile()](#rmfile-1)). Network-bound/web URL support are in the plans. If it's rather preferred
+otherwise, FileMan's APIs can still be operated with classic I/O syntax model using IDs.
 
 ### QML Support
 
 It is also possible to integrate FileMan directly with QML as either a dynamically loadable module
-or persistently linked static module. A C++ backend is not required in this case. For static linking
-the module, only a minimal C++ backend addition is necessary whose sole purpose is to import the
-static module. For details and elaborate guidance, refer to the
+or persistently linked static module. Instantiating from a C++ backend is not required in this case.
+For static linking the module, only a minimal C++ backend addition is necessary whose sole purpose
+is to import the static module. For details and elaborate guidance, refer to the
 [QML Integration Guide](#qml-integration) section.
 
 ## Platform Support
 
-FileMan supports every platform and toolchain that
-[Qt supports](https://doc.qt.io/qt-6.12/supported-platforms.html), owing to extensive use of
-Qt-idiomatic codes. The library cross-compiled on any new linux host for any target should work
-without issues. For building-host platform support see
+The code-base is intended to be C++20 standardized and Qt >= 6.12 compatible. FileMan supports every
+platform and toolchain that [Qt supports](https://doc.qt.io/qt-6.12/supported-platforms.html), owing
+to extensive use of Qt-idiomatic codes. The library cross-compiled on any new linux host for any
+target should work without issues. For building-host platform support see
 [the Supported Platforms section](CONTRIBUTING#supported-platforms) on CONTRIBUTING.md.
 
 ## Member Type Documentation
@@ -291,13 +280,13 @@ Type class holding properties _status_, _location_ and _id_:
 These enums describe the category options available. They can be *OR*ed to specify multiple
 categories.
 
-| Constant         | Value                         | Description                                                                                                                     |
-| :--------------- | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| `FileMan::None`  | `0x00`                        | Does nothing, for internal use only. Using it on public calls may crash programs                                                |
-| `FileMan::Audio` | `0x01`                        | Operate on the **audio** store; located under `<AppLocalDataLocation>/store/audios`. Takes only files with `audio/*` MIME types |
-| `FileMan::Image` | `0x02`                        | Operate on the **image** store; located under `<AppLocalDataLocation>/store/images`. Takes only files with `image/*` MIME types |
-| `FileMan::Video` | `0x04`                        | Operate on the **video** store; located under `<AppLocalDataLocation>/store/videos`. Takes only files with `video/*` MIME types |
-| `FileMan::All`   | `Audio` \| `Image` \| `Video` | Operate on all categories. Takes files with all preceding MIME types                                                            |
+| Constant         | Value                         | Description                                                                                                                      |
+| :--------------- | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| `FileMan::None`  | `0x00`                        | Does nothing, for internal use only. Using it on public calls may crash programs                                                 |
+| `FileMan::Audio` | `0x01`                        | Operate on the **audio** store; located under `<AppLocalDataLocation>/store/audios/`. Takes only files with `audio/*` MIME types |
+| `FileMan::Image` | `0x02`                        | Operate on the **image** store; located under `<AppLocalDataLocation>/store/images/`. Takes only files with `image/*` MIME types |
+| `FileMan::Video` | `0x04`                        | Operate on the **video** store; located under `<AppLocalDataLocation>/store/videos/`. Takes only files with `video/*` MIME types |
+| `FileMan::All`   | `Audio` \| `Image` \| `Video` | Operate on all categories. Takes files with all preceding MIME types                                                             |
 
 > [!Note]
 >
@@ -366,6 +355,12 @@ Type class holding properties _status_l_ and _status_b_:
 
 Creates the _FileMan_ singleton instance.
 
+> [!Warning]
+>
+> FileMan may abort fatally if `<APPNAME>` resolves empty. Please ensure your implementation at
+> least has `QCoreApplication::applicationName()` set and instantiate FileMan only after that.
+> Alternatively, use the other [FileMan()](#fileman-constructor-3) overloads.
+
 <div><a id="fileman-constructor-2"></a></div>
 <div><a name="fileman-constructor-2"></a></div>
 
@@ -413,53 +408,64 @@ Returns a [add_file_t](#add-file-type) struct:
 
 | Member (Type)               | Value                                    |
 | --------------------------- | ---------------------------------------- |
-| `status()` (int)            | 0/`errno`                                |
+| `status()` (int)            | 0/[`errno`][errno]                       |
 | `location()` ([QUrl][qurl]) | `<fully_qualified_url_to_symlink>`/empty |
 | `id()` ([QString][qstring]) | `<checksum hash>`/empty                  |
 
-Failed returns follow [`errno`][errno] values. On success (`status() == 0`), a path to the symlink
-in store and the checksummed hash as the file's ID is returned. For the example above, `location()`
-holds `file:///home/user/.local/share/<APPNAME>/store/audios/MyAudio.ogg` and `id()` provides
+On success (`status() == 0`), a path to the symlink in store and an ID containing the file's
+checksummed hash is returned. For the example above, `location()` holds
+`file:///home/user/.local/share/<APPNAME>/store/audios/MyAudio.ogg` and `id()` provides
 `64988b348af3acf583d57260b44528f85da378b4dbcf4e55d36f9fac420a0ccd`. Unsuccessful operations return
 corresponding non-zero `errno` value for `status()`, an empty URL for `location()` and empty string
 for `id()`.
 
 OR-ing [FileMan::Categories](#category-enum) to _categories_ adds _fileUrl_ to the first matching
 category flag, even if it matches multiple categories. _categories_ can also be omitted, in which
-case, _fileUrl_ is matched against all valid categories. Due to this ambiguity, it is recommended to
-explicitly specify _categories_ as narrowly as possible.
+case, _fileUrl_ is matched against all known categories in order of the category values. It is
+therefore possible for a file, if rarely ever, matching both `Audio` and `Video` category to be
+selected on the former category everytime. Due to this ambiguity, it is recommended to explicitly
+specify _categories_ as narrowly as possible.
 
 For maximum efficiency, FileMan inherently attempts to _reflink_ the added file on filesystems that
-support it. A storage free-space check is always performed _before_ writes initiate to predict and
-prevent out-of-space failures.
+support it. A storage free-space check is always performed against the file's size before writes
+initiate to predict and prevent out-of-space failures. On copy-on-write (CoW) filesystems, this is
+usually an overestimate, and the actual space increase may be several times lower than this. This
+may consequentially block perfectly-safe "overprovisioning" on the filesystem, but FileMan's design
+prefers the added safety over unknown consequences.
 
-Duplicate detection is performed on the hashed blobs, _not_ on the symlink names. If _overwrite_ is
-set to false and attempt is made to add a file with a digest that already exists in the store, the
-operation fails unambiguously - returning the path to the existing symlink if it is still linked, or
-safely reuses the orphaned blob if it has lost its symlink. In either case, [errno][errno] `EEXIST`
-is returned. However, it is still possible to add entirely different files that happen to share the
-_same filename_ (i.e., different digests, but a naming conflict with an existing symlink) regardless
-of _overwrite_ state. In such cases, FileMan gracefully resolves the conflict by appending a
-closest-vacant numbered extension to the new symlink. For example, if `MyAudio.ogg` already exists
-in the store, a new, inherently different `MyAudio.ogg` file will be safely placed as
-`MyAudio-1.ogg`, while the underlying hashed blob logic remains untouched. The blob to symlink
-relation is thus exactly one-one and unique.
+> [!Note]
+>
+> Operations will continue even if storage free-space checks fail, since some filesystem do not
+> report their internals reliably through (unprivileged) API calls
 
-When _overwrite_ is set to true, any duplicates in the store will be overwritten - the blob-symlink
-pair or for orphans, the blob only will be removed first then added anew. If the blob could not be
-removed, the situation is considered critical and the whole adding operation is aborted. If the
-symlink could not be removed however, a renamed symlink is used as a workaround of the failure.
+Duplicate detection is performed on the hashed blobs, not on the symlink names. This means it is
+possible to add _distinct_ files with same file names but not _same_ files with distinct file names.
+If _overwrite_ is set to false and attempt is made to add a file with the former case (i.e. having
+an exact same digest as another one already in store), either the operation is canceled by returning
+the path to the existing symlink and the id of the blob if it is still linked, or newly relinks the
+orphaned blob if it has lost its older symlink. In either case, `EEXIST` is returned. For the latter
+case (i.e. different digests, but a naming conflict with an existing symlink) FileMan gracefully
+resolves the conflict by appending a closest-vacant numbered extension to the new symlink,
+regardless of _overwrite_ state. For example, if `MyAudio.ogg` already exists in the store, a new,
+inherently different `MyAudio.ogg` file will be safely placed as `MyAudio-1.ogg`, while the
+underlying hashed blob logic remains untouched. The blob to symlink relation is thus exactly one-one
+and unique.
+
+When _overwrite_ is set to true, any duplicates in the store will be overwritten - the whole
+blob-symlink pair, or for orphans the blob only, will be removed first then added anew. If the blob
+could not be removed, the situation is considered critical and the whole adding operation is
+aborted. If the symlink could not be removed however, a renamed symlink is used as a workaround of
+the failure.
 
 <!-- markdownlint-disable no-blanks-blockquote -->
 
 > [!Note]
 >
-> - Symlinks are "shortcuts" on Windows, that is, they bear `.lnk` extension on the platform
-> - Operations will continue even if storage free-space checks fail
+> Symlinks are "shortcuts" on Windows, that is, they bear `.lnk` extension on the platform
 
 > [!Warning]
 >
-> addFile() relies entirely on how [QMimeDatabase][qmimedb] recognizes the file. On some
+> FileMan relies entirely on how [QMimeDatabase][qmimedb] recognizes the file. On some
 > distributions, Qt's mime database is known to provide generic mime types even for obvious files in
 > which case addFile() fails. This is an ongoing issue, if you encounter this, please do file a bug
 > report.
@@ -467,9 +473,9 @@ symlink could not be removed however, a renamed symlink is used as a workaround 
 > [!Important]
 >
 > addFile() does NOT handle cases where the existing blob may not be a valid file at all,
-> potentially inhibiting adding files bearing the same digest further. This is intended by design to
-> avoid unnecessary performance impact on heavy side validation-tasks. Although this is rarely ever
-> likely, the situation can be resolved by calling [refreshStore()](#refreshstore).
+> potentially inhibiting from adding files bearing the same digest further. This is intended by
+> design to avoid unnecessary performance impact on heavy side validation-tasks. Although this is
+> rarely ever likely, such situations can be resolved by invoking [refreshStore()](#refreshstore).
 
 <!-- markdownlint-enable -->
 
@@ -484,9 +490,9 @@ Example:
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication app(argc, argv);
+    QCoreApplication app{ argc, argv };
     QCoreApplication::setApplicationName("myapp");
-    QTextStream in(stdin);
+    QTextStream in{ stdin };
     FileMan fileman;
 
     while (!in.atEnd()) {
@@ -512,20 +518,42 @@ int main(int argc, char *argv[])
 }
 ```
 
+Failed operations returns corresponding [`errno`][errno] values, sorted from most frequent to
+rarest:
+
+| Errno        | Description                        | Likely fault                                                                                                               |
+| ------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `EEXIST`     | File already exists                | _fileUrl_ already exists in the store, maybe with a different name than expected                                           |
+| `ENOENT`     | No such file                       | File doesn't match the provided _categories_, or simply doesn't exist at _fileUrl_                                         |
+| `EINVAL`     | Invalid file or argument provided  | _fileUrl_ is not a regular file, or _categories_ is unknown                                                                |
+| `EFBIG`      | File too big                       | _fileUrl_ is too big than allowed (<=1GiB)                                                                                 |
+| `ENOSPC`     | Not enough space                   | Not enough space to add _fileUrl_ in store (note: on CoW supported filesystems this is usually an overestimate)            |
+| `ECANCELED`  | Operation aborted                  | _fileUrl_ have a disallowed path (e.g. re-adding files from store) or doesn't match any known [categories](#category-enum) |
+| `EBUSY`      | Filesystem is busy                 | Other operations are ongoing on the store, need to wait                                                                    |
+| `EPERM`      | Operation not permitted            | Interacting with the store is not possible due to more complex privilege issues beyond scope (e.g. CAPs, MACs, ACLs etc)   |
+| `EAGAIN`     | Store doesn't exist yet            | Failed to create the data store path for now, may succeed at a later time                                                  |
+| `EACCES`     | Store has insufficient permissions | Not enough privilege to interact with the store; fixing didn't work                                                        |
+| `ENOTDIR`    | Store is not a directory           | Something other than a directory exists at the store path that can't be removed                                            |
+| `EIO`        | Filesystem error                   | Cannot read/write on the store directory, possibly corrupted filesystem                                                    |
+| `EOPNOTSUPP` | Operation not supported            | Failed to detect mime type of _fileUrl_ due to one or more corrupted/incomplete Qt libraries                               |
+| `ELOOP`      | Too many link levels               | _fileUrl_ blocked being too deep recursive links                                                                           |
+
+_See also: [rmFile()](#rmfile-1)_
+
 <div><a id="addfile-2"></a></div>
 <div><a name="addfile-2"></a></div>
 
 ### [add_file_t](#add-file-type) FileMan::addFile(_const_ [QUrl][qurl] _&fileUrl_, [FileMan::Categories](#category-enum) _categories_ = FileMan::All)
 
-Overload of [addFile()](#addfile-1) retaining the API and behavior before v3.0. Implies _overwrite =
-false_.
+Overload of [addFile()](#addfile-1) bearing the signature and behavior before v3.0. Implies
+_overwrite = false_.
 
 <div><a id="categorydir"></a></div>
 <div><a name="categorydir"></a></div>
 
 ### [QUrl][qurl] FileMan::categoryDir([FileMan::Category](#category-enum) category) _const_ `[nodiscard]` `[since 3.0]`
 
-Returns a local file [QUrl][qurl] containing the absolute directory of _category_ items in store.
+Returns a local-file [QUrl][qurl] containing the absolute directory of _category_ items in store.
 `FileMan::All` is a composite _flag_ and therefore not supported. String is empty on invalid
 category.
 
@@ -559,7 +587,7 @@ the enum. Preferably use [toString()](#tostring-2).
 ### [QString][qstring] FileMan::fileName(_const_ [QUrl][qurl] &fileURL) `[static]` `[since 3.0]`
 
 Extracts and returns the filename component from _fileUrl_. Returns an empty string if _fileURL_
-ends with a trailing `/` or if resolution fails for any other reason.
+ends with a trailing `/` or if resolution fails for any other reason, e.g. decoding issues.
 
 ```cpp
 QString fileUrl = "file:///absolute/path to/.my/audio.ogg";
@@ -578,13 +606,15 @@ qInfo() << "FileName:" << fileman.fileName(QUrl{ folderPath });
 ### [FileMan::Category](#category-enum) FileMan::fromStringToCategory(const [QString][qstring] &categoryName) `[static]` `[since 3.0]`
 
 Returns the corresponding [FileMan::Category](#category-enum) for the provided _categoryName_ or
-`FileMan::None` if _categoryName_ is not one of the supported or empty.
+`FileMan::None` if _categoryName_ is not one of the supported, or empty.
 
 | _categoryName_ ([QString][qstring]) | Output [FileMan::Category](#category-enum) |
 | ----------------------------------- | ------------------------------------------ |
 | `Audio`                             | `FileMan::Audio`                           |
 | `Image`                             | `FileMan::Image`                           |
 | `Video`                             | `FileMan::Video`                           |
+
+_See also: [toString()](#tostring-1)_
 
 <div><a id="from-string-to-error"></a></div>
 <div><a name="from-string-to-error"></a></div>
@@ -595,6 +625,8 @@ Returns the corresponding [FileMan::Error](#error-enum) for the provided _errorN
 `Error::Success` if _errorName_ is not a valid string. _errorName_ should be the key name for the
 enum, e.g. providing `Exists` returns `FileMan::Exists`.
 
+_See also: [toString()](#tostring-2)_
+
 <div><a id="instance"></a></div>
 <div><a name="instance"></a></div>
 
@@ -602,12 +634,13 @@ enum, e.g. providing `Exists` returns `FileMan::Exists`.
 
 Returns a reference to the already-constructed _FileMan_ singleton instance. Meant for code that has
 no reference to the instance handed to it - e.g. a helper function, a slot, or a different
-translation unit entirely - and would otherwise need _FileMan_ passed down or made global just to
-reach it. Aborts fatally if called before any _FileMan_ instance has been constructed.
+translation unit entirely - and would otherwise need _FileMan_ passed down through parameters or
+global objects just to reach it. Aborts fatally if called before any _FileMan_ instance has been
+constructed.
 
 ```cpp
 // A cleanup routine connected elsewhere, with no `fileman` in scope
-void onAboutToQuit() {
+void SomeClass::onAboutToQuit() {
 
   // FileMan localMan; <--- WRONG! will abort fatally
 
@@ -619,12 +652,12 @@ void onAboutToQuit() {
 }
 
 int main(int argc, char *argv[]) {
-  QCoreApplication app(argc, argv);
+  QCoreApplication app{ argc, argv };
   QCoreApplication::setApplicationName("myapp");
 
   FileMan fileman; // the one and only instance, held locally here
 
-  QObject::connect(&app, &QCoreApplication::aboutToQuit, &onAboutToQuit);
+  QObject::connect(&app, &QCoreApplication::aboutToQuit, &SomeClass, &onAboutToQuit);
 
   return app.exec();
 }
@@ -635,7 +668,8 @@ int main(int argc, char *argv[]) {
 
 ### bool &FileMan::instanceExists() `[static]` `[since 3.0]`
 
-Returns whether the singleton instance exists. True if does, false if it does not.
+Returns whether the singleton instance exists. True if does, false if it does not. Safe to call
+before instantiating FileMan.
 
 <div><a id="refreshstore"></a></div>
 <div><a name="refreshstore"></a></div>
@@ -643,32 +677,47 @@ Returns whether the singleton instance exists. True if does, false if it does no
 ### int FileMan::refreshStore()
 
 Executes comprehensive cleanup routines on the store. This includes pruning stale or invalid files
-(such as dangling symlinks, corrupted data, or orphaned blobs) and attempting generic fixes on store
-directories (e.g., resolving permission errors, or correcting non-existent or improperly symlinked
-directories). When pruning, symlinks bearing the same target are all removed except for the oldest
-one. Finally, it completely rebuilds the in-memory store-state cache that other APIs frequently rely
-upon. Returns 0 on success, `errno` on failure.
+(such as dangling symlinks, corrupted data, unusual files, or orphaned blobs) and attempting generic
+fixes on store directories (e.g., resolving permission errors, or correcting non-existent or
+improperly symlinked directories). When pruning, symlinks bearing the same target are all removed
+except for the oldest one. Finally, it completely rebuilds the in-memory store-state cache that
+other APIs frequently rely upon. Returns 0 after a successful refreshment and the following `errno`
+on failure:
+
+| Errno     | Description                        | Likely fault                                                                    |
+| --------- | ---------------------------------- | ------------------------------------------------------------------------------- |
+| `EBUSY`   | Filesystem is busy                 | Other operations are ongoing on the store, need to wait                         |
+| `EACCES`  | Store has insufficient permissions | Not enough privilege to interact with the store; fixing didn't work             |
+| `ENOTDIR` | Store is not a directory           | Something other than a directory exists at the store path that can't be removed |
+| `EIO`     | Filesystem error                   | Cannot read/write on the store directory, possibly corrupted filesystem         |
 
 Because it acts as the authoritative consolidator of the store's state, _refreshStore()_ does not
-rely on existing store-state caches for its operations - it start from a position of zero trust,
-applying the strictest possible validation to every single file in the store. This validation logic
-is effectively the union of the rigorous checks performed by both [_addFile()_](#addfile-1) and
-[_rmFile()_](#rmfile-1).
+rely on the existing store-state caches for its operations - it start from a position of zero trust,
+applying the strictest possible validations to every single file in the store. These validation
+logics are effectively the union of the rigorous checks performed by both [_addFile()_](#addfile-1)
+and [_rmFile()_](#rmfile-1).
 
 Once housekeeping is completed successfully, FileMan will globally flag the store as trustworthy.
 This allows subsequent API calls to safely skip redundant, heavy validations and instead rely on the
-freshly rebuilt, in-cache store-state dictionaries for optimal performance. Highly recommended to be
-exposed as an interactable state like [`addFile()`](#addfile-1) or [`rmFile()`](#rmfile-1).
+freshly rebuilt, in-memory store-state dictionaries for optimal performance. Highly recommended to
+be exposed as an interactable state like [`addFile()`](#addfile-1) or [`rmFile()`](#rmfile-1).
 Implementations should call the method at least once on process startup or before exit.
+
+> [!Important]
+>
+> refreshStore() can be rather resource heavy and consume considerable time owing to the rigorous
+> and extended validations performed, which may impact responsiveness especially on large stores and
+> less capable machines. If this is a concern for invoking during process startup/exit, consider
+> calling it asynchronously or selectively on critical fail-paths of other methods.
 
 <div><a id="rmfile-1"></a></div>
 <div><a name="rmfile-1"></a></div>
 
 ### [rm_file_t](#rm-file-type) FileMan::rmFile(_const_ [QUrl][qurl] &fileUrl)
 
-Removes the file _fileUrl_ from the application store. _fileUrl_ must be a fully-qualified local URL
-referring to a file in store. Removes both the referred file and the backing hashed blob. Returns a
-[rm_file_t](#rm-file-type) struct:
+Removes the file indicated by _fileUrl_ from the application store. _fileUrl_ must be a
+fully-qualified local-file URL referring to an existing file in store. Removes both the referred
+file and the backing hashed blob. Returns a [rm_file_t](#rm-file-type) struct:
 
 | Member (Type)      | Values       |
 | ------------------ | ------------ |
@@ -678,21 +727,20 @@ referring to a file in store. Removes both the referred file and the backing has
 When processing a removal request, validations are always be performed on the _fileUrl_ before any
 checks are made on the backing blob:
 
-- **Link Validation (`status_l`):** This will return a non-zero _errno_ if the _fileUrl_ fails
-  validation. This includes scenarios where the URL is not a path within the store, the file does
-  not exist, is not a symlink, points to an invalid or external location, or if the symlink removal
-  itself fails.
+- **Link Validation (`status_l`):** This will return an _errno_ if the _fileUrl_ fails validation.
+  This includes scenarios where the URL is not a path within the store, the file does not exist, is
+  not a symlink, points to an invalid or external location, or if the symlink removal itself fails.
 - **Blob Validation (`status_b`):** This will return `-1` if _rmFile()_ fails early (before blob
-  checks are even reached, due to the link validation failure). It will return a non-zero positive
-  _errno_ only if the backing hashed blob validations fail (for reasons similar to _addFile()_'s
-  logic) or if the blob removal fails. If multiple symlinks in the store point to the same backing
-  blob, `rmFile()` refuses to remove the blob but still removes the provided link (`status_l = 0`),
-  setting `status_b` to `ENOTUNIQ`.
+  checks are even reached, due to the link validation failure). It will return an _errno_ only if
+  the backing hashed blob validations fail (for reasons similar to _addFile()_'s logic) or if the
+  blob removal fails. If multiple symlinks in the store point to the same backing blob, `rmFile()`
+  refuses to remove the blob but still removes the provided link (`status_l = 0`), setting
+  `status_b` to `ENOTUNIQ`.
 
 If all validations pass, FileMan proceeds to remove the requested file. Continuing our previous
 example, passing the URL `file:///home/user/.local/share/myapp/store/audios/MyAudio.ogg` to
-_rmFile()_ will erase the uniquely identified file from the store. Keen readers will recognize this
-as a direct parallel to the _REST-member DELETE_ convention, and they would be entirely correct.
+_rmFile()_ will erase the uniquely identified file from the store, which additionally resembles a
+direct parallel to the _REST-member DELETE_ convention.
 
 FileMan will safely remove valid symlink files that the _fileUrl_ refers to within the categorized
 directories, but it will strictly refuse if the _fileUrl_ points to any location outside the
@@ -702,8 +750,24 @@ Incomplete removals may be possible, for example, the backing blob might be succ
 but the symlink removal could fail due to a sudden permission change or lock. To minimize chances of
 "blob orphanage", the backing hashed blob is always targeted for removal first. If the symlink
 removal subsequently fails, it leaves behind a dangling symlink. This is an acceptable, fail-safe
-state: FileMan is designed to detect and safely clean up these dangling symlinks on the next API
-call, provided the caller checks the error returns appropriately and retries if necessary.
+state: FileMan is designed to detect and safely clean up these dangling symlinks on the subsequent
+method invocations, provided the caller checks the error returns appropriately and retries if
+necessary.
+
+Errnos may be one among the following:
+
+| Errno       | Description                        | Likely fault                                                                                           |
+| ----------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `EINVAL`    | Invalid file or argument provided  | _fileUrl_ is not a symlink, or is a malformed symlink (e.g. its target is not what expected)           |
+| `ENOENT`    | No such file                       | Symlink/blob doesn't exist for _fileUrl_                                                               |
+| `ECANCELED` | Operation aborted                  | _fileUrl_ have a disallowed path (e.g. not a path to store, path is a directory)                       |
+| `EBUSY`     | Filesystem is busy                 | Other operations are ongoing on the store, need to wait                                                |
+| `EACCES`    | Store has insufficient permissions | Not enough privilege to interact with the store; fixing didn't work                                    |
+| `ENOTDIR`   | Store is not a directory           | Something other than a directory exists at the store path that can't be removed                        |
+| `EIO`       | Filesystem error                   | Cannot read/write on the store directory, possibly corrupted filesystem                                |
+| `ENOTUNIQ`  | Blob-symlink relation is not 1:1   | Blob referred by _fileUrl_ has other symlinks in store attached with it; can't remove it in good faith |
+
+_See also: [addFile()](#addfile-1)_
 
 <div><a id="rmfile-2"></a></div>
 <div><a name="rmfile-2"></a></div>
@@ -724,13 +788,13 @@ before any checks are made on the associated symlinks:
 
 - **Blob Validation (`status_b`):** This will return a non-zero positive _errno_ only if the
   matching hashed blob validations fail (for reasons similar to _addFile()_'s logic) or if the blob
-  removal fails. If multiple symlinks in the store point to the same backing blob, `rmFile()` will
-  remove the blob and its associated links.
-- **Link Validation (`status_l`):** This will return `-1` if _rmFile()_ fails early (before link
-  checks are even reached, due to the blob validation failure). Will return a non-zero _errno_ if
-  the links fail validations. This includes scenarios where the symlink is not a path within the
-  store, the file does not exist, is not a symlink, points to an invalid or external location, or if
-  the symlink removal itself fails.
+  removal fails. If multiple symlinks in the store point to the same backing blob, it along with all
+  its associated links will be removed.
+- **Link Validation (`status_l`):** This will return `-1` if _rmFile()_ fails early before link
+  checks are even reached, due to the blob validation failure. Will return an _errno_ if the links
+  fail validations. This includes scenarios where the symlink is not a path within the store, the
+  file does not exist, is not a symlink, points to an invalid or external location, or if the
+  symlink removal itself fails.
 
 If all validations pass, FileMan proceeds to remove the requested file. Continuing our previous
 example, passing the ID `64988b348af3acf583d57260b44528f85da378b4dbcf4e55d36f9fac420a0ccd` to
@@ -739,19 +803,24 @@ store, but will strictly refuse if the links point to any location outside the c
 
 Incomplete removals may be possible, for example, the backing blob might be successfully removed,
 but the symlink removal could fail due to a sudden permission change or lock. To minimize chances of
-"blob orphanage", the backing hashed blob is always targeted for removal first, and aborts further
-procedures on failure. If the symlink removal subsequently fails, it leaves behind a dangling
-symlink. This is an acceptable, fail-safe state: FileMan is designed to detect and safely clean up
-these dangling symlinks on the next API call, provided the caller checks the error returns
-appropriately and retries if necessary.
+more crucial "blob orphanage", the backing hashed blob is always targeted for removal first, and
+aborts further procedures on failure. If the symlink removal subsequently fails, it leaves behind a
+dangling symlink. This is an acceptable, fail-safe state: FileMan is designed to detect and safely
+clean up these dangling symlinks on the subsequent method invocations, provided the caller checks
+the error returns appropriately and retries if necessary.
+
+Errno values are identical to its overloaded sibling, except for `ENOTUNIQ` which is not applicable
+here.
 
 <div><a id="storedir"></a></div>
 <div><a name="storedir"></a></div>
 
 ### [QUrl][qurl] FileMan::storeDir() _const_ `[nodiscard]` `[since 3.0]`
 
-Returns a local file [QUrl][qurl] containing the absolute directory of the store, e.g.
+Returns a local-file [QUrl][qurl] containing the absolute directory of the store, e.g.
 `file://<AppLocalDataLocation>/store/`. String is never empty.
+
+_See also: [categoryDir()](#categorydir) and [fileName()](#filename)_
 
 <div><a id="tostring-1"></a></div>
 <div><a name="tostring-1"></a></div>
@@ -771,18 +840,22 @@ key in the enum. `FileMan::All` is a composite _flag_ and therefore not supporte
 >
 > This method is not invokable from QML. Use [categoryToString()](#category-to-string) instead.
 
+_See also: [fromStringToCategory()](#from-string-to-category)_
+
 <div><a id="tostring-2"></a></div>
 <div><a name="tostring-2"></a></div>
 
 ### [QString][qstring] FileMan::toString([FileMan::Error](#error-enum) error) `[static]` `[since 3.0]`
 
-Returns a [QString][qstring] containing the string of the _error_ key or empty if _error_ is an
-invalid key in the enum. For example, providing `FileMan::Exists` returns `Exists` as string. The
-string is empty if _error_ is an invalid key in FileMan::Error.
+Returns a [QString][qstring] containing the string of the _error_ key. For example, providing
+`FileMan::Exists` returns `Exists` as string. Returns empty if _error_ is an invalid key in
+FileMan::Error.
 
 > [!Note]
 >
 > This method is not invokable from QML. Use [errorToString()](#error-to-string) instead.
+
+_See also: [fromStringToError()](#from-string-to-error)_
 
 <div><a id="integration"></a></div>
 <div><a name="integration"></a></div>
@@ -814,7 +887,7 @@ include(FetchContent)
 FetchContent_Declare(FileMan
   GIT_REPOSITORY https://gitlab.com/lotconn/fileman
   GIT_TAG v3.0.0 # Or use GIT_COMMIT <full commit shasum>
-  GIT_SHALLOW TRUE
+  GIT_SHALLOW TRUE # Do not use with GIT_COMMIT
 )
 # Uncomment this to build statically
 # set(FM_BUILD_AS "STATIC" CACHE STRING "Set FileMan build type" FORCE)
@@ -888,7 +961,7 @@ Include the public routing header in your C++ source files:
 FileMan requires the application name to resolve the store path. Always set it before instantiation:
 
 ```cpp
-QCoreApplication app(argc, argv);
+QCoreApplication app{ argc, argv };
 QCoreApplication::setApplicationName("myapp");
 
 FileMan myman;
@@ -908,19 +981,53 @@ const auto storeDir = FileMan::storeDir();
 
 _That's it!_
 
+### Using FileManPrivate API
+
+FileMan uses FileManPrivate internally for its public methods' routines. Ideally, methods used there
+are not meant to be used directly and no guaranty whatsoever are provided of their stability and
+future existence. If you're looking for utilizing a possibly beneficial method, [open a feature
+request][new-issue] for it to be exposed as a public method or implement one on `FileMan` class and
+[open a new PR/MR][new-pr] instead. If still interested for experimental purposes, include
+`private/fileman_p.hpp` in the source, and link against `Lotconn::FileManPrivate`:
+
+```cmake
+target_link_libraries(${PROJECT_NAME} PRIVATE Lotconn::FileManPrivate)
+```
+
+```cpp
+#include <FileMan>
+#include <private/fileman_p.hpp>
+
+// !!!! Goblins ahead! You've been warned!!!!
+
+bool MyClass::goblinsGobble(const QFileInfo &file) {
+  FileMan heMan;
+  FileManPrivate privObj{ &heMan };
+
+  if (const int e = privObj.validateFile(file, 100 * 1024 * 1024); e != 0) {
+    qInfo() << "Your file looks gr8!";
+    return true;
+  }
+
+  qWarning() << "Err! Goblins be eatin up the file";
+
+  return QFile::remove(file.canonicalFilePath());
+}
+```
+
 <div><a id="qml-integration"></a></div>
 <div><a name="qml-integration"></a></div>
 
 ### QML Integration Guide
 
-For QML integrations, FileMan can be used as a QML module and explicit instantiation from the C++
-backend is not necessary.
+For QML integrations, FileMan can be simply used as a QML module without the need of an explicit
+instantiation from a C++ backend.
 
 > [!Note]
 >
 > While it is technically possible to embed FileMan as a context property in QML's root namespace,
 > this approach is discouraged. The recommended and most robust method is to use FileMan as a proper
-> module.
+> QML module.
 
 Integrating FileMan into a QML project is easily done in just _three_ steps:
 
@@ -1009,7 +1116,7 @@ Refer to the [QML example](examples/fileman-qml/) for a basic working implementa
 
 - **Rukn**
   - Homepage: <https://lotconn.org>
-  - VCS Browser: <https://gitlab.com/lotconn/rukn>
+  - VCS Browser: [GitLab][rukn-vcs-gl] | [GitHub][rukn-vcs-gh] | [Codeberg][rukn-vcs-cb]
 
 ## Contributing
 
@@ -1041,10 +1148,16 @@ This project is licensed under MIT, copyright Lotconn, 2026.
 [^1]: For full reference on `qt_add_qml_module()`: <https://doc.qt.io/qt-6/qt-add-qml-module.html>
 
 [errno]: https://en.cppreference.com/cpp/header/cerrno
+[new-issue]:
+  https://gitlab.com/lotconn/fileman/-/work_items/new?type=Issue&initialCreationContext=list-route
+[new-pr]: https://gitlab.com/lotconn/fileman/-/merge_requests/new
 [qdir]: https://doc.qt.io/qt-6/qdir.html
 [qmimedb]: https://doc.qt.io/qt-6/qmimedatabase.html
 [qobject]: https://doc.qt.io/qt-6/qobject.html
 [qstring]: https://doc.qt.io/qt-6/qstring.html
 [qurl]: https://doc.qt.io/qt-6/qurl.html
+[rukn-vcs-cb]: https://codeberg.org/lotconn/rukn
+[rukn-vcs-gh]: https://github.com/lotconn/rukn
+[rukn-vcs-gl]: https://gitlab.com/lotconn/rukn
 [string]: https://doc.qt.io/qt-6/qml-string.html
 [url]: https://doc.qt.io/qt-6/qml-url.html

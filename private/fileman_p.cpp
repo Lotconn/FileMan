@@ -43,8 +43,8 @@ auto FileManPrivate::acquireStoreLock() noexcept -> int
     return 0;
 }
 
-// Static
 auto FileManPrivate::calcDigest(const QString &path) noexcept -> QString
+// Static
 {
     static constexpr qint64 ioChunkSize = 131072; // 128kiB chunks
     QCryptographicHash      hash{ QCryptographicHash::Sha256 };
@@ -69,21 +69,21 @@ auto FileManPrivate::clearAllEntries() noexcept -> void
     this->m_linkToBlobDict.clear();
 }
 
-// Static
 auto FileManPrivate::compErrnoSeverity(int error1, int error2) noexcept -> int
+// Static
 {
     return (FileManPrivate::errnoSeverity(error1) > FileManPrivate::errnoSeverity(error2)) ? error1
                                                                                            : error2;
 }
 
-// Static
 auto FileManPrivate::createPathComp(const QString &comp1, const QString &comp2) noexcept -> QString
+// Static
 {
     return QDir::toNativeSeparators(QDir::cleanPath(comp1 + u'/' + comp2));
 }
 
-// Static
 auto FileManPrivate::dirHealth(const QString &dirPath) noexcept -> int
+// Static
 {
     const QFileInfo dir{ dirPath };
 
@@ -113,8 +113,8 @@ auto FileManPrivate::dirHealth(const QString &dirPath) noexcept -> int
     return 0;
 }
 
-// Static
 auto FileManPrivate::diskFreeCheck(const QFileInfo &file, const QDir &dir) noexcept -> int
+// Static
 {
     const qint64 fileSize = file.size();
     const qint64 fsFree   = QStorageInfo(dir).bytesAvailable();
@@ -148,8 +148,8 @@ auto FileManPrivate::dumpAllEntries() noexcept -> void
         logDebug << qPrintable(key) << ": " << value;
 }
 
-// Static
 auto FileManPrivate::errnoSeverity(int e) noexcept -> int
+// Static
 {
     switch (e) {
     case 0:
@@ -225,8 +225,8 @@ auto FileManPrivate::fixDirHealth(const QString &dir, int error,
     return true;
 }
 
-// Static
 auto FileManPrivate::initPathsAndDicts(const QDir &storeDir) noexcept -> void
+// Static
 {
     this->m_storeDirPath = storeDir.absoluteFilePath(FileManPrivate::sc_storeDirName);
 
@@ -260,14 +260,14 @@ auto FileManPrivate::isDictEmpty(const QHash<QString, QString> &dict) noexcept -
     return dict.isEmpty();
 }
 
-// Static
 auto FileManPrivate::isHexDigit(QChar ch) noexcept -> bool
+// Static
 {
     return (ch >= u'0' && ch <= u'9') || (ch >= u'a' && ch <= u'f') || (ch >= u'A' && ch <= u'F');
 }
 
-// Static
 auto FileManPrivate::isNtfs(const QDir &dir) noexcept -> bool
+// Static
 {
     const QString fsType = QStorageInfo{ dir }.fileSystemType();
     return fsType.contains("ntfs"_L1, Qt::CaseInsensitive)
@@ -286,8 +286,8 @@ auto FileManPrivate::lookupLinkByBlob(const QString &blobName) noexcept -> QStri
     return this->m_blobToLinkDict.value(blobName);
 }
 
-// Static
 auto FileManPrivate::lowestSetFlag(const FileMan::Categories categories) noexcept -> Category
+// Static
 {
     const unsigned int v = categories.toInt();
     return (v == 0) ? Category::None : static_cast<Category>(v & (~v + 1U));
@@ -303,8 +303,8 @@ auto FileManPrivate::mkDataDir(FileMan::Category category) const noexcept -> boo
     return QDir{ }.mkpath(this->m_categoryToDirs.value(category), FileManPrivate::sc_dirPerms);
 }
 
-// Static
 auto FileManPrivate::preAddValidate(const QFileInfo &file) noexcept
+        // Static
         -> FileManPrivate::pre_add_validate_t
 {
     if (file.isSymbolicLink() || file.isShortcut() || file.isAlias()) {
@@ -421,8 +421,8 @@ auto FileManPrivate::removeEntry(const QString &lnkEntry, const QString &blobNam
     this->m_linkToBlobDict.remove(lnkEntry);
 }
 
-// Static
 auto FileManPrivate::renameFile(const QString &fileName, const QDir &location) noexcept -> QString
+// Static
 {
     // Trivial case: fileName is already unique, no renames necessary
     if (location.exists(fileName)) [[likely]]
@@ -450,8 +450,8 @@ auto FileManPrivate::renameFile(const QString &fileName, const QDir &location) n
     return { };
 }
 
-// Static
 auto FileManPrivate::resolveDataDir(const QString &orgName, const QString &appName) noexcept -> QDir
+// Static
 {
     QDir appDataDir;
 
@@ -500,8 +500,8 @@ auto FileManPrivate::resolveDataDir(const QString &orgName, const QString &appNa
     return appDataDir.filePath(relativePath);
 }
 
-// Static
 auto FileManPrivate::resolveDataDir(const QString &appName) noexcept -> QDir
+// Static
 {
     return FileManPrivate::resolveDataDir({ }, appName);
 }
@@ -614,9 +614,9 @@ auto FileManPrivate::squeezeDicts() noexcept -> void
     this->m_linkToBlobDict.squeeze();
 }
 
-// Static
 auto FileManPrivate::validateBlob(const QFileInfo &blobFile, bool enforcedCheck,
                                   FileMan::Categories categories) noexcept -> int
+// Static
 {
     const QString blobPath     = blobFile.absoluteFilePath();
     const QString blobFileName = blobFile.fileName();
@@ -707,8 +707,8 @@ auto FileManPrivate::validateBlob(const QFileInfo &blobFile, bool enforcedCheck,
     return e;
 }
 
-// Static
 auto FileManPrivate::validateFile(const QFileInfo &file) noexcept -> int
+// Static
 {
 #ifdef Q_OS_WIN
     const QNtfsPermissionCheckGuard permissionGuard;
@@ -730,8 +730,8 @@ auto FileManPrivate::validateFile(const QFileInfo &file) noexcept -> int
     return 0;
 }
 
-// Static
 auto FileManPrivate::validateFile(const QFileInfo &file, const qint64 fileSize) noexcept -> int
+// Static
 {
     if (const int e = validateFile(file); e != 0)
         return e;

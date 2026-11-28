@@ -75,7 +75,7 @@ auto FileMan::rmFile(const QUrl &fileUrl) -> rm_file_t
 
             logWarning << "Multiple attached symlinks found for " << validateResult.blobEntry;
             logWarning << "Refusing to remove blob";
-            status_b = 76; // this is ENOTUNIQ
+            status_b = Error::NotUnique; // this is ENOTUNIQ
         } else if (blobRemoved = blobDir.remove(validateResult.blobEntry); !blobRemoved)
                 [[unlikely]] {
             logCritical << "Couldn't remove " << validateResult.blobEntry;

@@ -40,9 +40,6 @@ public:
 
 class FileManPrivate
 {
-    explicit FileManPrivate(FileMan *q) : q_ptr{ q } { }
-    ~FileManPrivate() = default;
-
     Q_DISABLE_COPY_MOVE(FileManPrivate)
     Q_DECLARE_PUBLIC(FileMan)
 
@@ -51,37 +48,6 @@ class FileManPrivate
     using Category   = FileMan::Category;
     using Categories = FileMan::Categories;
     using Error      = FileMan::Error;
-
-    ////////////////////////////////////////////////////////////////////////////////////////////////
-    //  Types //////////////////////////////////////////////////////////////////////////////////////
-
-    // NOLINTBEGIN(*magic-numbers)
-    struct alignas(8) pre_add_validate_t
-    {
-        int        status = 0;
-        Categories categories;
-    };
-
-    struct alignas(64) pre_rm_validate_t
-    {
-        int     status = 0;
-        QString lnkEntry;
-        QString blobEntry;
-    };
-
-    struct alignas(32) rev_lookup_symlink_t
-    {
-        int         status = 0;
-        QStringList locations;
-    };
-
-    struct alignas(16) validate_store_t
-    {
-        int                  d_status = 0;
-        int                  h_status = 0;
-        QHash<Category, int> c_status;
-    };
-    // NOLINTEND(*magic-numbers)
 
     ////////////////////////////////////////////////////////////////////////////////////////////////
     //  Variables and objects //////////////////////////////////////////////////////////////////////
@@ -132,6 +98,41 @@ class FileManPrivate
     QMutex                   m_storeMutex;
     std::atomic<bool>        m_storeManaged;
     QReadWriteLock           m_varLock{ QReadWriteLock::Recursive };
+
+public:
+    explicit FileManPrivate(FileMan *q) : q_ptr{ q } { }
+    ~FileManPrivate() = default;
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    //  Types //////////////////////////////////////////////////////////////////////////////////////
+
+    // NOLINTBEGIN(*magic-numbers)
+    struct alignas(8) pre_add_validate_t
+    {
+        int        status = 0;
+        Categories categories;
+    };
+
+    struct alignas(64) pre_rm_validate_t
+    {
+        int     status = 0;
+        QString lnkEntry;
+        QString blobEntry;
+    };
+
+    struct alignas(32) rev_lookup_symlink_t
+    {
+        int         status = 0;
+        QStringList locations;
+    };
+
+    struct alignas(16) validate_store_t
+    {
+        int                  d_status = 0;
+        int                  h_status = 0;
+        QHash<Category, int> c_status;
+    };
+    // NOLINTEND(*magic-numbers)
 
     ////////////////////////////////////////////////////////////////////////////////////////////////
     //  Functions //////////////////////////////////////////////////////////////////////////////////
