@@ -13,7 +13,7 @@ applications.
 
 | Component      | Context                 | Code / Configuration                                                                   |
 | :------------- | :---------------------- | :------------------------------------------------------------------------------------- |
-| **Header**     | C++                     | `#include <fileman>` / `#include <Lotconn/FileMan/fileman>`                            |
+| **Header**     | C++                     | `#include <FileMan>` OR `#include <Lotconn/FileMan/FileMan>`                           |
 | **CMake**      | Setup                   | `find_package(FileMan REQUIRED)`                                                       |
 |                | Linking                 | `target_link_libraries(mytarget PRIVATE Lotconn::FileMan)`                             |
 |                | Static Build (QML only) | `target_link_libraries(mytarget PRIVATE Lotconn::FileManplugin)`                       |
@@ -23,13 +23,13 @@ applications.
 
 ### Public Types
 
-| Type   | Description                  |
-| ------ | ---------------------------- |
-| struct | [add_file_t](#add-file-type) |
-| enum   | [Category](#category-enum)   |
-| flag   | [Categories](#category-enum) |
-| enum   | [Error](#error-enum)         |
-| struct | [rm_file_t](#rm-file-type)   |
+| Type  | Description                  |
+| ----- | ---------------------------- |
+| class | [add_file_t](#add-file-type) |
+| enum  | [Category](#category-enum)   |
+| flag  | [Categories](#category-enum) |
+| enum  | [Error](#error-enum)         |
+| class | [rm_file_t](#rm-file-type)   |
 
 ### Public Methods
 

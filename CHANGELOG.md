@@ -18,6 +18,8 @@ messages for detailed descriptions.
   constructor
 - Dropped explicit enablement of position independent code in build. Build system however, may still
   enable it by default but this isn't enforced anymore now.
+- `BUILD_SHARED_LIBS` and `BUILD_TESTING` flags passed during config time are now completely
+  ignored; need to use `FM_BUILD_AS` and `FM_BUILD_TESTS` instead
 - `rm_file_t::status_h()` renamed to `status_b()`
 - `FileMan::Errno` renamed to `FileMan::Error`
 - The root store dir moved inside one-level deeper `<AppLocalDataDir>/store` versus previously

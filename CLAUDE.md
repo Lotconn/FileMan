@@ -59,8 +59,7 @@ their directives. Use tools as necessary.
 ## Library Design Goals
 
 - Intended as a **truly reusable singleton library** for both Qt6/C++ and QML integration.
-- Building defaults to **shared builds**; static building available via `-DBUILD_SHARED_LIBS=OFF` or
-  `-DFM_BUILD_AS=STATIC`.
+- Building defaults to **shared builds**; static building available via `-DFM_BUILD_AS=STATIC`.
 - Follow
   [`qt_add_qml_module()` recommended directory structure](https://doc.qt.io/qt-6/qt-add-qml-module.html#target-structure)
   while remaining packageable and usable as a shared/static singleton library.

@@ -26,27 +26,14 @@ set(fm_ns Lotconn)
 
 option(FM_BUILD_EXAMPLES "Build examples in the project" OFF)
 option(FM_BUILD_TESTS "Build tests in the project" OFF)
-set(FM_BUILD_AS "SHARED" CACHE STRING "Build the library as static")
+set(FM_BUILD_AS "SHARED" CACHE STRING "Build the library as static or shared")
 set_property(CACHE FM_BUILD_AS PROPERTY STRINGS "SHARED" "STATIC")
 
 ####################################################################################################
 ## Conditional variables ###########################################################################
 
-if(DEFINED BUILD_SHARED_LIBS AND NOT BUILD_SHARED_LIBS)
-  set(FM_BUILD_AS "STATIC" CACHE STRING "Build the library as static" FORCE)
-endif()
-
-if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
-  if(NOT DEFINED BUILD_TESTING)
-    set(BUILD_TESTING OFF CACHE BOOL "Build tests in the project")
-  endif()
-
-  if(BUILD_TESTING)
-    set(FM_BUILD_TESTS ON CACHE BOOL "Build tests in the project" FORCE)
-  elseif(FM_BUILD_TESTS)
-    set(BUILD_TESTING ON CACHE BOOL "Build tests in the project" FORCE)
-  endif()
-
+if(PROJECT_IS_TOP_LEVEL)
+  set(BUILD_TESTING ${FM_BUILD_TESTS} CACHE BOOL "CTest master var" FORCE)
   include(CTest)
 endif()
 
@@ -102,7 +89,7 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
     list(APPEND compile_flags -grecord-gcc-switches -O1)
   else()
     # ELF-specific linker hardening
-    list(APPEND linker_flags -Wl,-z,relro,-z,now -Wl,--as-needed)
+    list(APPEND linker_flags -Wl,-z,relro,-z,now -Wl,--as-needed -Wl,-Map=fileman.map)
   endif()
 endif()
 
@@ -261,7 +248,8 @@ endif()
 ####################################################################################################
 ## Testing #########################################################################################
 
-if((CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME) AND FM_BUILD_TESTS)
+if(PROJECT_IS_TOP_LEVEL AND FM_BUILD_TESTS)
+  message(STATUS "Adding tests/ for building")
   add_subdirectory(tests)
 endif()
 

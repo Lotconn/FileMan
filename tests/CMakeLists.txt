@@ -69,7 +69,7 @@ package_add_test(test-instance smokeTest/test-instance.cpp)
 set_tests_properties(test-instance
                      PROPERTIES
                        PASS_REGULAR_EXPRESSION
-                       "^file:\/\/([a-zA-Z]:)*(/.*)?FileManTests/libTest/store\n")
+                       "^file:\/\/([a-zA-Z]:)*(/.*)?FileManTests/libTest/store/\n")
 
 package_add_test(destroyInstance smokeTest/destroyInstance.cpp)
 set_tests_properties(destroyInstance PROPERTIES PASS_REGULAR_EXPRESSION "No instance constructed")
@@ -91,7 +91,7 @@ package_add_test(test-storeDir smokeTest/publicMethods/test-storeDir.cpp)
 set_tests_properties(test-storeDir
                      PROPERTIES
                        PASS_REGULAR_EXPRESSION
-                       "^file:\/\/([a-zA-Z]:)*(/.*)?FileManTests/apiTest/store")
+                       "^file:\/\/([a-zA-Z]:)*(/.*)?FileManTests/apiTest/store/")
 
 package_add_test(test-addFile smokeTest/publicMethods/test-addFile.cpp)
 set_tests_properties(test-addFile
@@ -114,7 +114,7 @@ qml_add_module_test(test-qmlModule-storeDir smokeTest/QmlModule/main.cpp
 set_tests_properties(test-qmlModule-storeDir
                      PROPERTIES
                        PASS_REGULAR_EXPRESSION
-                       "^qml:[ \t]+file:\/\/([a-zA-Z]:)*(/.*)?FileManModuleTests/storeDir/store\n")
+                       "^qml:[ \t]+file:\/\/([a-zA-Z]:)*(/.*)?FileManModuleTests/storeDir/store/\n")
 
 qml_add_module_test(test-qmlModule-categoryToString smokeTest/QmlModule/main.cpp
                     smokeTest/QmlModule/categoryToString/Main.qml)
@@ -148,7 +148,8 @@ qml_add_rootctx_test(test-qmlRootCtx-storeDir smokeTest/QmlRootCtx/main.cpp
 set_tests_properties(test-qmlRootCtx-storeDir
                      PROPERTIES
                        PASS_REGULAR_EXPRESSION
-                       "^qml:[ \t]+file:\/\/([a-zA-Z]:)*(/.*)?FileManRootCtxTests/storeDir/store\n")
+                       "^qml:[ \t]+file:\/\/([a-zA-Z]:)*(/.*)?FileManRootCtxTests/storeDir/store/\n"
+)
 
 qml_add_rootctx_test(test-qmlRootCtx-categoryToString smokeTest/QmlRootCtx/main.cpp
                      smokeTest/QmlRootCtx/categoryToString/Main.qml)
@@ -187,13 +188,13 @@ package_add_test(noInstance blackBox/noInstance.cpp)
 set_tests_properties(noInstance
                      PROPERTIES
                        PASS_REGULAR_EXPRESSION "No instance constructed" FAIL_REGULAR_EXPRESSION
-                       "^file://([a-zA-Z]:)*(/.*)?FileManTests/libTest/store\n")
+                       "^file://([a-zA-Z]:)*(/.*)?FileManTests/libTest/store/\n")
 
 package_add_test(doubleInstance blackBox/doubleInstance.cpp)
 set_tests_properties(doubleInstance
                      PROPERTIES
                        PASS_REGULAR_EXPRESSION "only one instance.*exist" FAIL_REGULAR_EXPRESSION
-                       "^file://([a-zA-Z]:)*(/.*)?FileManTests/libTest/store\n")
+                       "^file://([a-zA-Z]:)*(/.*)?FileManTests/libTest/store/\n")
 
 #
 # White-box tests
