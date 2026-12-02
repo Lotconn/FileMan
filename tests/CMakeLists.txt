@@ -63,7 +63,36 @@ endmacro()
 # Smoke tests
 #
 
-add_test(NAME test-libBuild COMMAND "${CMAKE_COMMAND}" --build "${CMAKE_BINARY_DIR}" --parallel)
+set(flag_combos
+    "FM_BUILD_AS=SHARED"
+    "FM_BUILD_AS=SHARED,FM_BUILD_TESTS=ON"
+    "FM_BUILD_AS=SHARED,FM_BUILD_EXAMPLES=ON"
+    "FM_BUILD_AS=SHARED,FM_BUILD_EXAMPLES=ON,FM_BUILD_TESTS=ON"
+    "FM_BUILD_AS=STATIC"
+    "FM_BUILD_AS=STATIC,FM_BUILD_TESTS=ON"
+    "FM_BUILD_AS=STATIC,FM_BUILD_EXAMPLES=ON"
+    "FM_BUILD_AS=STATIC,FM_BUILD_EXAMPLES=ON,FM_BUILD_TESTS=ON")
+
+foreach(combo ${flag_combos})
+  message(STATUS "Using combo: ${combo}")
+  string(REPLACE "," "--" combo_name "${combo}")
+  string(REPLACE "=" "_" combo_name "${combo_name}")
+  set(test_name "test-libBuild-${combo_name}")
+  string(REPLACE "," ";" flags "${combo}")
+
+# fmt: off
+  add_test(
+    NAME "${test_name}"
+    COMMAND
+      "${CMAKE_CTEST_COMMAND}" --build-and-test
+      "${CMAKE_SOURCE_DIR}"
+      "${CMAKE_BINARY_DIR}-${test_name}"
+      --build-generator ${CMAKE_GENERATOR}
+      --build-options "${flags}"
+      -DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+# fmt: on
+endforeach()
 
 package_add_test(test-instance smokeTest/test-instance.cpp)
 set_tests_properties(test-instance
@@ -84,7 +113,7 @@ package_add_test(test-categoryDir smokeTest/publicMethods/test-categoryDir.cpp)
 set_tests_properties(test-categoryDir
                      PROPERTIES
                        PASS_REGULAR_EXPRESSION
-                       "^file:\/\/([a-zA-Z]:)*(/.*)?FileManTests/apiTest/store/audios\nfile:\/\/([a-zA-Z]:)*(/.*)?FileManTests/apiTest/store/images\nfile:\/\/([a-zA-Z]:)*(/.*)?FileManTests/apiTest/store/videos\n"
+                       "^file:\/\/([a-zA-Z]:)*(/.*)?FileManTests/apiTest/store/audios/\nfile:\/\/([a-zA-Z]:)*(/.*)?FileManTests/apiTest/store/images/\nfile:\/\/([a-zA-Z]:)*(/.*)?FileManTests/apiTest/store/videos/\n"
 )
 
 package_add_test(test-storeDir smokeTest/publicMethods/test-storeDir.cpp)
