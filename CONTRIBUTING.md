@@ -211,10 +211,10 @@ actual Qt prefix and put it in `~/.local/share/CMakeTools/cmake-tools-kits.json`
       "CMAKE_CXX_FLAGS_DEBUG_INIT": "-DQT_QML_DEBUG -DQT_DECLARATIVE_DEBUG",
       "CMAKE_CXX_FLAGS_RELWITHDEBINFO_INIT": "-DQT_QML_DEBUG -DQT_DECLARATIVE_DEBUG"
     },
-    "toolchainFile": "/path/to/qt/6.12.0/gcc_64/lib/cmake/Qt6/qt.toolchain.cmake",
+    "toolchainFile": "/path/to/qt/6.12.1/gcc_64/lib/cmake/Qt6/qt.toolchain.cmake",
     "environmentVariables": {
-      "VSCODE_QT_QTPATHS_EXE": "/path/to/qt/6.12.0/gcc_64/bin/qmake",
-      "PATH": "/path/to/qt/:/path/to/qt/6.12.0/gcc_64/lib:/path/to/qt/6.12.0/gcc_64/share/qt6:/path/to/qt/6.12.0/gcc_64/doc:/path/to/qt/6.12.0/gcc_64/include:/usr/lib64:/path/to/qt/6.12.0/gcc_64/libexec:/usr/bin:/usr/tests:/path/to/qt/6.12.0/gcc_64/plugins:/path/to/qt/6.12.0/gcc_64/qml:/path/to/qt/6.12.0/gcc_64/translations:/path/to/qt/Examples/Qt-6.12.0:x86_64:${env:PATH}"
+      "VSCODE_QT_QTPATHS_EXE": "/path/to/qt/6.12.1/gcc_64/bin/qmake",
+      "PATH": "/path/to/qt/:/path/to/qt/6.12.1/gcc_64/lib:/path/to/qt/6.12.1/gcc_64/share/qt6:/path/to/qt/6.12.1/gcc_64/doc:/path/to/qt/6.12.1/gcc_64/include:/usr/lib64:/path/to/qt/6.12.1/gcc_64/libexec:/usr/bin:/usr/tests:/path/to/qt/6.12.1/gcc_64/plugins:/path/to/qt/6.12.1/gcc_64/qml:/path/to/qt/6.12.1/gcc_64/translations:/path/to/qt/Examples/Qt-6.12.1:x86_64:${env:PATH}"
     }
   }
 ]

@@ -1,0 +1,68 @@
+FROM rockylinux/rockylinux:10.3-ubi AS base
+
+RUN dnf install -y --setop=install_weak_deps=False --nodocs \
+        https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
+
+# Enable CRB repo
+RUN sed -i -r '/^\[crb\]/,/^\[/ s/(enabled\s*=\s*)0/\11/g' \
+        /etc/yum.repos.d/rocky.repo
+
+# For debugging only
+RUN cat /etc/os-release /etc/system-release
+
+RUN dnf dsync -y --setop=install_weak_deps=False --nodocs
+
+# Build tools
+RUN dnf install -y --setop=install_weak_deps=False --nodocs \
+        ccache chrpath clang clang-tools-extra cmake gcc-c++ lld llvm nasm ninja-build patchelf
+
+# Linters & formattes
+RUN dnf install -y --setop=install_weak_deps=False --nodocs \
+        ShellCheck \
+        https://kojipkgs.fedoraproject.org//packages/clazy/1.17/4.el9/x86_64/clazy-1.17-4.el9.x86_64.rpm
+
+# Management tools
+RUN dnf install -y --setop=install_weak_deps=False --nodocs \
+        cargo git golang nodejs26 nodejs26-npm uv vim
+
+# Extras
+RUN dnf install -y --setop=install_weak_deps=False --nodocs \
+        bash-color-prompt bash-completion ncurses procps-ng tree
+
+RUN cargo install cmakefmt-rust
+RUN go install mvdan.cc/sh/v3/cmd/shfmt@latest
+RUN npm-26 install --global markdownlint-cli2@latest prettier@latest
+RUN uv -n tool install aqtinstall
+
+# Cleanup phase
+RUN dnf clean all
+RUN rm -rf /var/cache/* /var/log/dnf* /var/log/yum.* /var/lib/*dnf* \
+      ~/.cargo/registry ~/.cargo/git && \
+    go clean -cache -modcache -testcache -fuzzcache && \
+    npm-26 cache clean --force
+
+# Extra ops
+ENV PATH="${PATH}:/root/.local/bin/:/root/.cargo/bin/:/root/go/bin/"
+RUN ln -s node-26 /usr/bin/node && \
+    cp /usr/share/rootfiles/.* /root && \
+    git config --system --add safe.directory /src/
+
+LABEL maintainer="Lotconn.org"
+LABEL name="fileman/tools-base"
+LABEL summary="FileMan dev-tools base image"
+LABEL distribution-scope="public"
+LABEL cpe="cpe:/o:rocky:rocky:10::baseos"
+LABEL com.redhat.component="fileman-tools-base"
+LABEL org.opencontainers.image.authors="Hasan Esa"
+LABEL org.opencontainers.image.url="https://gitlab.com/lotconn/fileman/container_registry/"
+LABEL org.opencontainers.image.source="https://gitlab.com/Lotconn/FileMan"
+LABEL org.opencontainers.image.version="3"
+LABEL org.opencontainers.image.revision="1"
+LABEL org.opencontainers.image.vendor="Lotconn.org"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.title="FileMan dev-tools base image"
+LABEL org.opencontainers.image.description="Base image containing tools for development tasks"
+LABEL org.opencontainers.image.base.name="rockylinux/rockylinux:10.3-ubi"
+
+WORKDIR /src/
+ENTRYPOINT /bin/bash

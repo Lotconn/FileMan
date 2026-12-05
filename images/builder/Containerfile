@@ -1,0 +1,48 @@
+FROM registry.gitlab.com/lotconn/fileman/tools-base:latest AS tools-base
+
+RUN dnf dsync -y --setop=install_weak_deps=False --nodocs
+
+# Required libs
+RUN dnf install -y --setop=install_weak_deps=False --nodocs \
+        freetype-devel libxkbcommon-devel mesa-libGL-devel
+
+RUN dnf clean all
+RUN rm -rf /var/cache/* /var/log/dnf* /var/log/yum.* /var/lib/*dnf*
+
+ARG QT_SPEC="6.12"
+ARG QT_VER="6.12.1"
+ARG QT_INSTALL_ARCH="gcc_64"
+ARG QT_INSTALL_PREFIX="/opt/qt-linux"
+
+ENV PATH=${PATH}:/root/.local/bin/
+ENV CMAKE_TOOLCHAIN_FILE=/opt/qt-linux/${QT_VER}/${QT_INSTALL_ARCH}/lib/cmake/Qt6/qt.toolchain.cmake
+
+RUN aqt install-qt linux desktop ${QT_SPEC} linux_${QT_INSTALL_ARCH} \
+        --outputdir "${QT_INSTALL_PREFIX}" \
+        --modules debug_info qtlanguageserver qttasktree
+
+
+RUN echo "cmake --build build/ --parallel --config RelWithDebInfo" >> /root/.bash_history && \
+    echo "cmake -S . -B build/ --fresh -G'Ninja Multi-Config' -DFM_BUILD_EXAMPLES=ON && \
+cmake --build build/ --parallel --config RelWithDebInfo" >> /root/.bash_history && \
+    git config --system --add safe.directory /src/
+
+LABEL maintainer="Lotconn.org"
+LABEL name="fileman/builder"
+LABEL summary="FileMan builder image"
+LABEL distribution-scope="public"
+LABEL cpe="cpe:/o:rocky:rocky:10::baseos"
+LABEL com.redhat.component="fileman-builder"
+LABEL org.opencontainers.image.authors="Hasan Esa"
+LABEL org.opencontainers.image.url="https://gitlab.com/lotconn/fileman/container_registry/"
+LABEL org.opencontainers.image.source="https://gitlab.com/Lotconn/FileMan"
+LABEL org.opencontainers.image.version="3"
+LABEL org.opencontainers.image.revision="1"
+LABEL org.opencontainers.image.vendor="Lotconn.org"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.title="FileMan builder image"
+LABEL org.opencontainers.image.description="Builder image for development tasks"
+LABEL org.opencontainers.image.base.name="rockylinux/rockylinux:10.3-ubi"
+
+WORKDIR /src/
+ENTRYPOINT /bin/bash
