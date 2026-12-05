@@ -89,7 +89,8 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
     list(APPEND compile_flags -grecord-gcc-switches -O1)
   else()
     # ELF-specific linker hardening
-    list(APPEND linker_flags -Wl,-z,relro,-z,now -Wl,--as-needed -Wl,-Map=fileman.map)
+    list(APPEND linker_flags -Wl,-z,relro,-z,now -Wl,--as-needed
+         -Wl,-Map=$<TARGET_PROPERTY:NAME>.map)
   endif()
 endif()
 
@@ -161,7 +162,9 @@ set_target_properties(${PROJECT_NAME} ${PROJECT_NAME}plugin
                       PROPERTIES
                         CXX_EXTENSIONS OFF
                         CXX_STANDARD 20
-                        CXX_STANDARD_REQUIRED ON)
+                        CXX_STANDARD_REQUIRED ON
+                        CXX_VISIBILITY_PRESET hidden
+                        VISIBILITY_INLINES_HIDDEN ON)
 
 set_target_properties(${PROJECT_NAME}
                       PROPERTIES
@@ -227,6 +230,15 @@ target_include_directories(${PROJECT_NAME}plugin
 # Return types depends on Qt::Core & ::Qml, needs to be PUBLIC
 target_link_libraries(${PROJECT_NAME} PUBLIC Qt::Core Qt::Qml)
 target_link_libraries(${PROJECT_NAME}Private INTERFACE ${PROJECT_NAME})
+
+# Symbol versioning for shared ELFs
+if(FM_BUILD_AS STREQUAL "SHARED" AND CMAKE_EXECUTABLE_FORMAT STREQUAL "ELF")
+  target_link_options(${PROJECT_NAME}
+                      PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libFileMan.map")
+  set_target_properties(${PROJECT_NAME}
+                        PROPERTIES LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/libFileMan.map")
+endif()
+
 target_link_options(${PROJECT_NAME} PRIVATE "${linker_flags}")
 target_link_options(${PROJECT_NAME}plugin PRIVATE "${linker_flags}")
 target_sources(${PROJECT_NAME} PUBLIC FILE_SET HEADERS FILES FileMan fileman.hpp)
