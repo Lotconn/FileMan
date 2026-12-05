@@ -101,7 +101,7 @@ auto FileMan::addFile(const QUrl &fileUrl, bool overwrite, const FileMan::Catego
 
     const Category catSelected = FileManPrivate::lowestSetFlag(categories & result.categories);
 
-    logDebug << "Selected category: " << FileManPrivate::sc_categoryToString.value(catSelected);
+    logDebug << "Selected category: " << FileManPrivate::categoryToString().value(catSelected);
 
     //----------------------------------------------------------------------------------------------
 
@@ -133,7 +133,7 @@ auto FileMan::addFile(const QUrl &fileUrl, bool overwrite, const FileMan::Catego
 
     lnkFileName += winLnkExt;
 #endif
-    const QString   catDirName = FileManPrivate::sc_categoryToDirNames.value(catSelected);
+    const QString   catDirName = FileManPrivate::categoryToDirNames().value(catSelected);
     const QDir      catDir     = d->m_categoryToDirs.value(catSelected);
     const QFileInfo lnkFile{ catDir, lnkFileName };
     QString         lnkPath  = catDir.absoluteFilePath(lnkFileName);

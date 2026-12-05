@@ -984,15 +984,17 @@ _That's it!_
 ### Using FileManPrivate API
 
 FileMan uses FileManPrivate internally for its public methods' routines. Ideally, methods used there
-are not meant to be used directly and no guaranty whatsoever are provided of their stability and
-future existence. If you're looking for utilizing a possibly beneficial method, [open a feature
-request][new-issue] for it to be exposed as a public method or implement one on `FileMan` class and
-[open a new PR/MR][new-pr] instead. If still interested for experimental purposes, include
-`private/fileman_p.hpp` in the source, and link against `Lotconn::FileManPrivate`:
+are not meant to be used directly and no guaranty whatsoever are provided of their stability,
+behavior, form and future existence. If you're looking for utilizing a possibly beneficial method,
+[open a feature request][new-issue] for it to be exposed as a public method or implement one on
+`FileMan` class and [open a new PR/MR][new-pr] instead. If still interested for experimental
+purposes, include `private/fileman_p.hpp` in the source, and link against `Lotconn::FileManPrivate`:
 
 ```cmake
 target_link_libraries(${PROJECT_NAME} PRIVATE Lotconn::FileManPrivate)
 ```
+
+Use any available methods in your implementation. Only static methods are available:
 
 ```cpp
 #include <FileMan>
@@ -1001,15 +1003,12 @@ target_link_libraries(${PROJECT_NAME} PRIVATE Lotconn::FileManPrivate)
 // !!!! Goblins ahead! You've been warned!!!!
 
 bool MyClass::goblinsGobble(const QFileInfo &file) {
-  FileMan heMan;
-  FileManPrivate privObj{ &heMan };
-
-  if (const int e = privObj.validateFile(file, 100 * 1024 * 1024); e != 0) {
+  if (FileManPrivate::validateFile(file, 100 * 1024 * 1024) == 0) {
     qInfo() << "Your file looks gr8!";
     return true;
   }
 
-  qWarning() << "Err! Goblins be eatin up the file";
+  qWarning() << "Err! File no good. Goblins be eatin it up for lunch";
 
   return QFile::remove(file.canonicalFilePath());
 }
