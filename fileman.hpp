@@ -88,8 +88,7 @@ class FM_SYM_ATTR FileMan : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
-    inline static QPointer<FileMan> s_singletonInstance;
-    FileManPrivate *const           d_ptr;
+    FileManPrivate *const d_ptr;
 
 public:
     explicit FileMan(QObject *parent = nullptr);
@@ -146,6 +145,8 @@ public:
     Q_INVOKABLE auto               rmFile(const QUrl &fileUrl) -> rm_file_t;
     Q_INVOKABLE auto               rmFile(const QString &fileId) -> rm_file_t;
     Q_INVOKABLE [[nodiscard]] auto storeDir() const -> QUrl;
+
+    // Statics //
 
     Q_INVOKABLE static auto categoryToString(Category category) -> QString;
     Q_INVOKABLE static auto errorToString(Error error) -> QString;

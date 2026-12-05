@@ -108,23 +108,19 @@ auto rm_file_t::status_l() const -> int
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // FileMan /////////////////////////////////////////////////////////////////////////////////////////
 
+static QAtomicPointer<FileMan> s_singletonInstance; // NOLINT(*avoid-non-const-global-variables)
+
 FileMan::FileMan(const QDir &storeDir, QObject *parent)
     : QObject{ parent }, d_ptr{ new FileManPrivate{ this } }
 {
-    if (FileMan::instanceExists())
-        logFatal << "A second FileMan instance was constructed; only one instance may exist per "
-                    "process";
-
     Q_D(FileMan);
     d->initPathsAndDicts(storeDir);
-    d->p_storeLock =
-            new QLockFile{ QDir{ d->m_storeDirPath }.absoluteFilePath(".fileman.lock"_L1) };
+    d->p_storeLock = std::make_unique<QLockFile>(
+            QDir{ d->m_storeDirPath }.absoluteFilePath(".fileman.lock"_L1));
 
-    // The singleton's lifetime is owned by this TU (main()/first construction), not by the
-    // QQmlEngine. Make that explicit so the engine never attempts to garbage-collect or delete it.
-    QQmlEngine::setObjectOwnership(FileMan::s_singletonInstance, QQmlEngine::CppOwnership);
-
-    FileMan::s_singletonInstance = this;
+    if (!s_singletonInstance.testAndSetRelease(nullptr, this))
+        logFatal << "A second FileMan instance was constructed; only one instance may exist per "
+                    "process";
 }
 
 FileMan::FileMan(const QString &appName, QObject *parent)
@@ -138,18 +134,24 @@ FileMan::FileMan(const QString &orgName, const QString &appName, QObject *parent
 }
 
 FileMan::FileMan(QObject *parent) : FileMan{ FileManPrivate::resolveDataDir(), parent } { }
-FileMan::~FileMan() = default;
+
+FileMan::~FileMan()
+{
+    s_singletonInstance.storeRelease(nullptr);
+}
 
 auto FileMan::instance() -> FileMan &
 {
-    if (!FileMan::instanceExists())
+    FileMan *const self = s_singletonInstance.loadAcquire();
+
+    if (self == nullptr)
         logFatal << "No instance constructed. FileMan must be explicitly instantiated before "
                     "invoking the instance";
 
-    return *FileMan::s_singletonInstance;
+    return *self;
 }
 
 auto FileMan::instanceExists() -> bool
 {
-    return (FileMan::s_singletonInstance != nullptr);
+    return (s_singletonInstance.loadAcquire() != nullptr);
 }
