@@ -1,0 +1,101 @@
+/* Avoid modifying a symbol set after it has been released
+   When adding features in a new release, add a new set
+   Removing features is a breaking change */
+
+FileMan_3 {
+  global:
+    _Z34qml_register_types_Lotconn_FileManv;
+    _ZN10add_file_t11setLocationERK4QUrl;
+    _ZN10add_file_t5setIdERK7QString;
+    _ZN10add_file_t9setStatusEi;
+    _ZN10add_file_tC1EOS_;
+    _ZN10add_file_tC1ERKS_;
+    _ZN10add_file_tC1EiRK4QUrlRK7QString;
+    _ZN10add_file_tC1Ev;
+    _ZN10add_file_tC2EOS_;
+    _ZN10add_file_tC2ERKS_;
+    _ZN10add_file_tC2EiRK4QUrlRK7QString;
+    _ZN10add_file_tC2Ev;
+    _ZN10add_file_tD1Ev;
+    _ZN10add_file_tD2Ev;
+    _ZN10add_file_taSEOS_;
+    _ZN10add_file_taSERKS_;
+    _ZN7FileMan11qt_metacallEN11QMetaObject4CallEiPPv;
+    _ZN7FileMan11qt_metacastEPKc;
+    _ZN7FileMan12refreshStoreEv;
+    _ZN7FileMan13errorToStringENS_5ErrorE;
+    _ZN7FileMan14instanceExistsEv;
+    _ZN7FileMan16categoryToStringENS_8CategoryE;
+    _ZN7FileMan17fromStringToErrorERK7QString;
+    _ZN7FileMan20fromStringToCategoryERK7QString;
+    _ZN7FileMan6rmFileERK4QUrl;
+    _ZN7FileMan6rmFileERK7QString;
+    _ZN7FileMan7addFileERK4QUrl6QFlagsINS_8CategoryEE;
+    _ZN7FileMan7addFileERK4QUrlb6QFlagsINS_8CategoryEE;
+    _ZN7FileMan8fileNameERK4QUrl;
+    _ZN7FileMan8instanceEv;
+    _ZN7FileMan8toStringENS_5ErrorE;
+    _ZN7FileMan8toStringENS_8CategoryE;
+    _ZN7FileManC1EP7QObject;
+    _ZN7FileManC1ERK4QDirP7QObject;
+    _ZN7FileManC1ERK7QStringP7QObject;
+    _ZN7FileManC1ERK7QStringS2_P7QObject;
+    _ZN7FileManC2EP7QObject;
+    _ZN7FileManC2ERK4QDirP7QObject;
+    _ZN7FileManC2ERK7QStringP7QObject;
+    _ZN7FileManC2ERK7QStringS2_P7QObject;
+    _ZN7FileManD0Ev;
+    _ZN7FileManD1Ev;
+    _ZN7FileManD2Ev;
+    _ZN9rm_file_t11setStatus_bEi;
+    _ZN9rm_file_t11setStatus_lEi;
+    _ZN9rm_file_tC1EOS_;
+    _ZN9rm_file_tC1ERKS_;
+    _ZN9rm_file_tC1Eii;
+    _ZN9rm_file_tC1Ev;
+    _ZN9rm_file_tC2EOS_;
+    _ZN9rm_file_tC2ERKS_;
+    _ZN9rm_file_tC2Eii;
+    _ZN9rm_file_tC2Ev;
+    _ZN9rm_file_tD1Ev;
+    _ZN9rm_file_tD2Ev;
+    _ZN9rm_file_taSEOS_;
+    _ZN9rm_file_taSERKS_;
+    _ZNK10add_file_t2idEv;
+    _ZNK10add_file_t6isNullEv;
+    _ZNK10add_file_t6statusEv;
+    _ZNK10add_file_t8locationEv;
+    _ZNK7FileMan10metaObjectEv;
+    _ZNK7FileMan11categoryDirENS_8CategoryE;
+    _ZNK7FileMan8storeDirEv;
+    _ZNK9rm_file_t6isNullEv;
+    _ZNK9rm_file_t8status_bEv;
+    _ZNK9rm_file_t8status_lEv;
+@tag_symbols_versioned@
+};
+
+@minor_chain@
+FileMan_3.0_PRIVATE_API {
+  global:
+    _ZN14FileManPrivate10calcDigestERK7QString;
+    _ZN14FileManPrivate10isHexDigitE5QChar;
+    _ZN14FileManPrivate10renameFileERK7QStringRK4QDir;
+    _ZN14FileManPrivate12validateBlobERK9QFileInfob6QFlagsIN7FileMan8CategoryEE;
+    _ZN14FileManPrivate12validateFileERK9QFileInfo;
+    _ZN14FileManPrivate12validateFileERK9QFileInfox;
+    _ZN14FileManPrivate13diskFreeCheckERK9QFileInfoRK4QDir;
+    _ZN14FileManPrivate13errnoSeverityEi;
+    _ZN14FileManPrivate13lowestSetFlagE6QFlagsIN7FileMan8CategoryEE;
+    _ZN14FileManPrivate13metaErrorEnumEv;
+    _ZN14FileManPrivate14createPathCompERK7QStringS2_;
+    _ZN14FileManPrivate14preAddValidateERK9QFileInfo;
+    _ZN14FileManPrivate14resolveDataDirERK7QString;
+    _ZN14FileManPrivate14resolveDataDirERK7QStringS2_;
+    _ZN14FileManPrivate16categoryToStringEv;
+    _ZN14FileManPrivate16stringToCategoryEv;
+    _ZN14FileManPrivate17compErrnoSeverityEii;
+    _ZN14FileManPrivate18categoryToDirNamesEv;
+    _ZN14FileManPrivate18dirNamesToCategoryEv;
+    _ZN14FileManPrivate6isNtfsERK4QDir;
+    _ZN14FileManPrivate9dirHealthERK7QString;
+};

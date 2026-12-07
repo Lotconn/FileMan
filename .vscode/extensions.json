@@ -5,8 +5,8 @@
     "cschlosser.doxdocgen",
     "davidanson.vscode-markdownlint",
     "esbenp.prettier-vscode",
+    "foxundermoon.shell-format",
     "llvm-vs-code-extensions.vscode-clangd",
-    "redhat.vscode-xml",
     "thebill2001.vscode-clazy",
     "theqtcompany.qt-cpp-pack",
   ]

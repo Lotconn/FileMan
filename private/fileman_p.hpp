@@ -263,7 +263,7 @@ public:
     ////////////////////////////////////////////////////////////////////////////////////////////////
     //  Types //////////////////////////////////////////////////////////////////////////////////////
 
-    struct alignas(8) FM_SYM_ATTR pre_add_validate_t // NOLINT(*magic-numbers)
+    struct alignas(8) FM_EXPORT pre_add_validate_t // NOLINT(*magic-numbers)
     {
         int        status = 0;
         Categories categories;
@@ -278,26 +278,26 @@ public:
      * @param path: Path to the file to be checksummed
      * @return QString: Unseparated 64-char string for the computed digest, empty otherwise.
      */
-    FM_SYM_ATTR static auto calcDigest(const QString &path) noexcept -> QString;
+    FM_EXPORT static auto calcDigest(const QString &path) noexcept -> QString;
 
     /**
      * @return const QHash<Category, QString> &: Read-only reference to the hash-table containing
      * Category enum vs relative category directory names to storeDir maps
      */
-    FM_SYM_ATTR static auto categoryToDirNames() noexcept -> const QHash<Category, QString> &;
+    FM_EXPORT static auto categoryToDirNames() noexcept -> const QHash<Category, QString> &;
 
     /**
      * @return const QHash<Category, QString> &: Read-only reference to the Category enum vs
      * Category string-name hash-table
      */
-    FM_SYM_ATTR static auto categoryToString() noexcept -> const QHash<Category, QString> &;
+    FM_EXPORT static auto categoryToString() noexcept -> const QHash<Category, QString> &;
 
     /**
      * @brief Compares two errno error values in terms of pre-defined severity grades.
      *
      * @return int: the severest between `error1` and `error2`, or `error` if both are equal.
      */
-    FM_SYM_ATTR static auto compErrnoSeverity(int error1, int error2) noexcept -> int;
+    FM_EXPORT static auto compErrnoSeverity(int error1, int error2) noexcept -> int;
 
     /**
      * @brief Concatenates two path components `comp1` and `comp2` and returns the combined clean
@@ -307,7 +307,7 @@ public:
      * @param comp2: Trailing path component
      * @return QString: Concatenated path component
      */
-    FM_SYM_ATTR static auto createPathComp(const QString &comp1, const QString &comp2) noexcept
+    FM_EXPORT static auto createPathComp(const QString &comp1, const QString &comp2) noexcept
             -> QString;
 
     /**
@@ -315,34 +315,34 @@ public:
      *
      * @return int: 0 on success, `errno:{EAGAIN, ENOTDIR, EACCES}` on failure.
      */
-    FM_SYM_ATTR static auto dirHealth(const QString &dirPath) noexcept -> int;
+    FM_EXPORT static auto dirHealth(const QString &dirPath) noexcept -> int;
 
     /**
      * @return const QHash<QString, Category> &: Read-only reference to the hash-table containing
      * relative category directory names to storeDir vs Category enum maps
      */
-    FM_SYM_ATTR static auto dirNamesToCategory() noexcept -> const QHash<QString, Category> &;
+    FM_EXPORT static auto dirNamesToCategory() noexcept -> const QHash<QString, Category> &;
 
     /**
      * @brief Check for available free space in `dir` for accomodating `file`.
      *
      * @return int: 0 on success, -1 if unable to check `dir` and ENOSPC if doesn't pass the check.
      */
-    FM_SYM_ATTR static auto diskFreeCheck(const QFileInfo &file, const QDir &dir) noexcept -> int;
+    FM_EXPORT static auto diskFreeCheck(const QFileInfo &file, const QDir &dir) noexcept -> int;
 
     /**
      * @brief Maps common errno to a severity rank for comparison purposes. Higher = more severe.
      * Unlisted/unexpected errno (e.g. raw ec.value() from std::error_code) is treated as less
      * severe than ENOTDIR.
      */
-    FM_SYM_ATTR static auto errnoSeverity(int e) noexcept -> int;
+    FM_EXPORT static auto errnoSeverity(int e) noexcept -> int;
 
     /**
      * @brief Validate if `ch` is a hex character. No Qt-native methods exists as of now for this.
      *
      * @return bool: true if `ch` is a hex character, false otherwise.
      */
-    FM_SYM_ATTR static auto isHexDigit(QChar ch) noexcept -> bool;
+    FM_EXPORT static auto isHexDigit(QChar ch) noexcept -> bool;
 
     /**
      * @brief Examines whether `dir` resides on an NTFS filesystem.
@@ -351,18 +351,18 @@ public:
      * resolve the path relative to CWD
      * @return bool: Returns true if underlying fs is NTFS, false if not
      */
-    FM_SYM_ATTR static auto isNtfs(const QDir &dir) noexcept -> bool;
+    FM_EXPORT static auto isNtfs(const QDir &dir) noexcept -> bool;
 
     /**
      * @brief Isolates the first set `FileMan::Category` enum from possible combination of
      * `FileMan::Categories` flag in `categories`. Returns `Category::None` if nothing matched.
      */
-    FM_SYM_ATTR static auto lowestSetFlag(Categories categories) noexcept -> Category;
+    FM_EXPORT static auto lowestSetFlag(Categories categories) noexcept -> Category;
 
     /**
      * @return QMetaEnum: Read-only reference to the `FileMan::Error` metainfo object
      */
-    FM_SYM_ATTR static auto metaErrorEnum() noexcept -> const QMetaEnum &;
+    FM_EXPORT static auto metaErrorEnum() noexcept -> const QMetaEnum &;
 
     /**
      * @brief Validator function before adding `file` to store. Returns a `pre_add_validate_t`
@@ -373,7 +373,7 @@ public:
      * FileMan::None}` if otherwise. `errno` maybe one of `{EFBIG, EINVAL, ELOOP, EOPNOTSUPP,
      * ENOENT, EACCES}`.
      */
-    FM_SYM_ATTR static auto preAddValidate(const QFileInfo &file) noexcept -> pre_add_validate_t;
+    FM_EXPORT static auto preAddValidate(const QFileInfo &file) noexcept -> pre_add_validate_t;
 
     /**
      * @brief Returns the lowest available rename suffixed name-string for `fileName` in `location`.
@@ -383,7 +383,7 @@ public:
      * @param location: Directory where `fileName` should reside
      * @return QString: The rename suffixed name-string for `fileName`
      */
-    FM_SYM_ATTR static auto renameFile(const QString &fileName, const QDir &location) noexcept
+    FM_EXPORT static auto renameFile(const QString &fileName, const QDir &location) noexcept
             -> QString;
 
     /**
@@ -402,7 +402,7 @@ public:
      * `applicationName()` resolves to empty.
      * @return QDir: The directory to app's computed data dir. Never null.
      */
-    FM_SYM_ATTR static auto resolveDataDir(const QString &orgName, const QString &appName) noexcept
+    FM_EXPORT static auto resolveDataDir(const QString &orgName, const QString &appName) noexcept
             -> QDir;
 
     /**
@@ -418,13 +418,13 @@ public:
      * `applicationName()` resolves to empty.
      * @return QDir
      */
-    FM_SYM_ATTR static auto resolveDataDir(const QString &appName = { }) noexcept -> QDir;
+    FM_EXPORT static auto resolveDataDir(const QString &appName = { }) noexcept -> QDir;
 
     /**
      * @return const QHash<QString, Category> &: Read-only reference to the Category string name vs
      * Category enum hash-table
      */
-    FM_SYM_ATTR static auto stringToCategory() noexcept -> const QHash<QString, Category> &;
+    FM_EXPORT static auto stringToCategory() noexcept -> const QHash<QString, Category> &;
 
     /**
      * @brief Validates `blobFile` against expected attributes. `enforcedCheck` toggles pedantic and
@@ -438,8 +438,8 @@ public:
      * @return int: 0 on validation pass, `errno:{EFBIG, EINVAL, ENOENT, EACCES}` on
      * failure.
      */
-    FM_SYM_ATTR static auto validateBlob(const QFileInfo &blobFile, bool enforcedCheck = false,
-                                         Categories categories = Category::All) noexcept -> int;
+    FM_EXPORT static auto validateBlob(const QFileInfo &blobFile, bool enforcedCheck = false,
+                                       Categories categories = Category::All) noexcept -> int;
 
     /**
      * @brief File validation routines.
@@ -447,7 +447,7 @@ public:
      * @param file: File to validate
      * @return int: 0 if successful, errno:{EINVAL, ENOENT, EACCES} otherwise.
      */
-    FM_SYM_ATTR static auto validateFile(const QFileInfo &file) noexcept -> int;
+    FM_EXPORT static auto validateFile(const QFileInfo &file) noexcept -> int;
 
     /**
      * @brief Overload of `validateFile(const QFileInfo &)`. Additionally checks for file size
@@ -457,5 +457,5 @@ public:
      * @param fileSize: Maximum allowed file size
      * @return int: 0 if successful, errno:{EINVAL, ENOENT, EFBIG, EACCES} otherwise.
      */
-    FM_SYM_ATTR static auto validateFile(const QFileInfo &file, qint64 fileSize) noexcept -> int;
+    FM_EXPORT static auto validateFile(const QFileInfo &file, qint64 fileSize) noexcept -> int;
 };

@@ -30,6 +30,12 @@ set(FM_BUILD_AS "SHARED" CACHE STRING "Build the library as static or shared")
 set_property(CACHE FM_BUILD_AS PROPERTY STRINGS "SHARED" "STATIC")
 
 ####################################################################################################
+# Local variables #################################################################################
+
+set(fm_extra_headers fileman_configmacros.hpp fileman_versiontagging.hpp)
+set(fm_version_tagging_files fileman_versiontagging.hpp fileman_versiontagging.cpp)
+
+####################################################################################################
 ## Conditional variables ###########################################################################
 
 if(PROJECT_IS_TOP_LEVEL)
@@ -86,18 +92,22 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
   endif()
 
   if(CMAKE_BUILD_TYPE MATCHES "^(Debug|RelWithDebInfo)$")
-    list(APPEND compile_flags -grecord-gcc-switches -O1)
+    list(APPEND compile_flags -g3 -grecord-gcc-switches -O1)
   else()
     # ELF-specific linker hardening
-    list(APPEND linker_flags -Wl,-z,relro,-z,now -Wl,--as-needed
-         -Wl,-Map=$<TARGET_PROPERTY:NAME>.map)
+    list(APPEND linker_flags LINKER:-z,relro,-z,now LINKER:--as-needed
+         LINKER:-Map=$<TARGET_PROPERTY:NAME>.map)
   endif()
 endif()
 
-configure_file(${PROJECT_SOURCE_DIR}/cmake-configs/ExtraCPackConfig.cmake.in
-               ${PROJECT_BINARY_DIR}/ExtraCPackConfig.cmake
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake-templates/fileman_config.hpp.in
+               ${CMAKE_CURRENT_BINARY_DIR}/fileman_config.hpp
                @ONLY)
-set(CPACK_PROJECT_CONFIG_FILE ${PROJECT_BINARY_DIR}/ExtraCPackConfig.cmake)
+
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake-configs/ExtraCPackConfig.cmake.in
+               ${CMAKE_CURRENT_BINARY_DIR}/ExtraCPackConfig.cmake
+               @ONLY)
+set(CPACK_PROJECT_CONFIG_FILE ${CMAKE_CURRENT_BINARY_DIR}/ExtraCPackConfig.cmake)
 set(CPACK_GENERATOR "TGZ")
 set(CPACK_PACKAGE_VENDOR "Lotconn")
 
@@ -131,6 +141,8 @@ qt_add_qml_module(${PROJECT_NAME}
                     fileman.cpp
                     private/fileman_p.hpp
                     private/fileman_p.cpp
+                    ${CMAKE_CURRENT_BINARY_DIR}/fileman_config.hpp
+                    ${fm_version_tagging_files}
                     addFile.cpp
                     categoryDir.cpp
                     fileName.cpp
@@ -197,8 +209,8 @@ set_target_properties(${PROJECT_NAME}plugin
 target_compile_definitions(${PROJECT_NAME}
                            PRIVATE
                              QT_ENABLE_STRICT_MODE_UP_TO=0x061200
-                             $<$<STREQUAL:${FM_BUILD_AS},SHARED>:FM_LIB_BUILD>
-                           PUBLIC $<$<STREQUAL:${FM_BUILD_AS},STATIC>:FM_STATIC_LIB>)
+                             $<$<STREQUAL:${FM_BUILD_AS},SHARED>:FM_BUILD_LIB>
+                           PUBLIC $<$<STREQUAL:${FM_BUILD_AS},STATIC>:FM_STATIC>)
 
 target_compile_definitions(${PROJECT_NAME}plugin PRIVATE QT_ENABLE_STRICT_MODE_UP_TO=0x061200)
 target_compile_options(${PROJECT_NAME} PRIVATE "${compile_flags}")
@@ -212,6 +224,7 @@ target_include_directories(${PROJECT_NAME}
                              # such a flat structure
                              #
                              $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+                             $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
                              $<INSTALL_INTERFACE:include>)
 
 target_include_directories(${PROJECT_NAME}Private
@@ -233,15 +246,46 @@ target_link_libraries(${PROJECT_NAME}Private INTERFACE ${PROJECT_NAME})
 
 # Symbol versioning for shared ELFs
 if(FM_BUILD_AS STREQUAL "SHARED" AND CMAKE_EXECUTABLE_FORMAT STREQUAL "ELF")
+  set(tag_symbol "fileman_version_tag")
+  set(current "FileMan_${PROJECT_VERSION_MAJOR}")
+  set(minor_chain "")
+  set(tag_symbols_versioned "")
+
+  foreach(minor_version RANGE ${PROJECT_VERSION_MINOR})
+    set(previous "${current}")
+    set(current "FileMan_${PROJECT_VERSION_MAJOR}.${minor_version}")
+    set(current2 "${PROJECT_VERSION_MAJOR}_${minor_version}")
+    string(APPEND tag_symbols_versioned "    ${tag_symbol}_${current2};\n")
+
+    if(minor_version EQUAL ${PROJECT_VERSION_MINOR})
+      string(APPEND minor_chain "${current} { ${tag_symbol}; } ${previous};\n")
+    else()
+      string(APPEND minor_chain "${current} {} ${previous};\n")
+    endif()
+  endforeach()
+
+  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake-templates/libFileMan.map.in"
+                 "${CMAKE_CURRENT_BINARY_DIR}/libFileMan.map"
+                 @ONLY)
+
   target_link_options(${PROJECT_NAME}
-                      PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libFileMan.map")
+                      PRIVATE "LINKER:--version-script=${CMAKE_CURRENT_BINARY_DIR}/libFileMan.map")
   set_target_properties(${PROJECT_NAME}
-                        PROPERTIES LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/libFileMan.map")
+                        PROPERTIES LINK_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/libFileMan.map")
+
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # Disable LTO, as the symbols disappear somehow under GCC
+    # (https://gcc.gnu.org/bugzilla/show_bug.cgi?id=48200)
+    set_source_files_properties(${fm_version_tagging_files} PROPERTIES COMPILE_OPTIONS "-fno-lto")
+  endif()
 endif()
 
 target_link_options(${PROJECT_NAME} PRIVATE "${linker_flags}")
 target_link_options(${PROJECT_NAME}plugin PRIVATE "${linker_flags}")
-target_sources(${PROJECT_NAME} PUBLIC FILE_SET HEADERS FILES FileMan fileman.hpp)
+target_sources(${PROJECT_NAME}
+               PUBLIC
+               FILE_SET HEADERS
+                 FILES FileMan fileman.hpp ${fm_extra_headers})
 target_sources(${PROJECT_NAME}Private
                INTERFACE
                FILE_SET HEADERS
@@ -279,6 +323,10 @@ install(TARGETS
         FILE_SET HEADERS # This installs the header (.hpp) file properly
           COMPONENT devel
           DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/${fm_ns}/${PROJECT_NAME}")
+
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/fileman_config.hpp"
+        COMPONENT devel
+        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/${fm_ns}/${PROJECT_NAME}")
 
 install(TARGETS ${PROJECT_NAME}Private
         EXPORT ${PROJECT_NAME}Targets

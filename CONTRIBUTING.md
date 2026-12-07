@@ -126,8 +126,9 @@ builder image bundled with Qt for development tasks tailored for FileMan.
 > [!Note]
 >
 > Libraries built within the dev-container are linked against `glibc-2.39`, `binutils-2.41` &
-> `glib2-2.80.4` using compilers `gcc-14` or `clang-21`. Make sure your implementation supports
-> newer or same versions of the toolchain.
+> `glib2-2.80.4` using compilers `gcc-14` or `clang-21`. GLIBC 2.14 and GCC 14+ libstdc++ (CXXABI
+> 1.3.15) are the ABI base for the built libraries. Make sure your implementation supports newer or
+> same versions of the toolchain.
 
 First, from project root, create a container with the builder image and enter :
 
@@ -225,7 +226,7 @@ actual Qt prefix and put it in `~/.local/share/CMakeTools/cmake-tools-kits.json`
 After setting up the environment execute:
 
 ```bash
-cmake -S . -B build/ --fresh -G'Ninja Multi-Config' && cmake --build build/ --parallel --config Release
+cmake -S . -B build/ --fresh -G'Ninja Multi-Config' && cmake --build build/ --parallel --config RelWithDebInfo
 ```
 
 The built libraries can then be installed to the default prefix
@@ -259,7 +260,7 @@ directory to the `examples/` folder, configure and build the binary:
 
 ```bash
 cd examples/
-cmake -S . -B build/ --fresh -G'Ninja Multi-Config' && cmake --build build/ --parallel --config Release
+cmake -S . -B build/ --fresh -G'Ninja Multi-Config' && cmake --build build/ --parallel --config RelWithDebInfo
 ```
 
 The built binary should be available under `build/`. Try executing the binary:
@@ -328,7 +329,9 @@ fathomable diffs. Too much deviation in code-style may cause PRs/MRs/contributio
 - Prefer readability over clever code-gymnastics when space-time cost is unaffected
 - Use inline comments to briefly explain or keep note of the following block
 - Use out-of-line definitions of methods. Put private members in the private `FileManPrivate` class
-  instead. Use inline definitions for static and constexpr member variables.
+  instead.
+- For static const member variables, prefer using static const reference accessor methods with
+  function-local static variables instead
 - Prepend all class members with `this->`, e.g. `this->m_var`, `this->myFunc()` and refer to the
   PIMPL members using `d` pointer defined by `Q_D()`. For static members use full qualification,
   e.g. `MyClass::m_var`, `MyClass::myFunc()`.

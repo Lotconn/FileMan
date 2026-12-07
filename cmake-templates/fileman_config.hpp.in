@@ -1,0 +1,8 @@
+#pragma once
+
+// clang-format off
+#define FM_VERSION_STR "@PROJECT_VERSION@"
+#define FM_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define FM_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define FM_VERSION_PATCH @PROJECT_VERSION_PATCH@
+// clang-format on

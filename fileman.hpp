@@ -5,18 +5,12 @@
 #include <QQmlEngine>
 #include <QSharedDataPointer>
 
-#if defined(FM_STATIC_LIB)
-#  define FM_SYM_ATTR
-#elif defined(FM_LIB_BUILD)
-#  define FM_SYM_ATTR Q_DECL_EXPORT
-#else
-#  define FM_SYM_ATTR Q_DECL_IMPORT
-#endif
+#include <fileman_versiontagging.hpp>
 
 class FileManPrivate;
 class FileManPrivateData;
 
-class FM_SYM_ATTR add_file_t
+class FM_EXPORT add_file_t
 {
     Q_GADGET
     QML_VALUE_TYPE(add_file_t)
@@ -49,7 +43,7 @@ public:
 };
 Q_DECLARE_TYPEINFO(add_file_t, Q_RELOCATABLE_TYPE);
 
-class FM_SYM_ATTR rm_file_t
+class FM_EXPORT rm_file_t
 {
     Q_GADGET
     QML_VALUE_TYPE(rm_file_t)
@@ -79,7 +73,7 @@ public:
 };
 Q_DECLARE_TYPEINFO(rm_file_t, Q_RELOCATABLE_TYPE);
 
-class FM_SYM_ATTR FileMan : public QObject
+class FM_EXPORT FileMan : public QObject
 {
     Q_OBJECT
     Q_CLASSINFO("RegisterEnumClassesUnscoped", "false")

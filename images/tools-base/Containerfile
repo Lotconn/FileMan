@@ -16,8 +16,9 @@ RUN dnf dsync -y --setop=install_weak_deps=False --nodocs
 RUN dnf install -y --setop=install_weak_deps=False --nodocs \
         ccache chrpath clang clang-tools-extra cmake gcc-c++ lld llvm nasm ninja-build patchelf
 
-# Linters & formattes
+# Linters, formatters and validators
 RUN dnf install -y --setop=install_weak_deps=False --nodocs \
+        libabigail \
         ShellCheck \
         https://kojipkgs.fedoraproject.org//packages/clazy/1.17/4.el9/x86_64/clazy-1.17-4.el9.x86_64.rpm
 
@@ -57,7 +58,7 @@ LABEL org.opencontainers.image.authors="Hasan Esa"
 LABEL org.opencontainers.image.url="https://gitlab.com/lotconn/fileman/container_registry/"
 LABEL org.opencontainers.image.source="https://gitlab.com/Lotconn/FileMan"
 LABEL org.opencontainers.image.version="3"
-LABEL org.opencontainers.image.revision="1"
+LABEL org.opencontainers.image.revision="2"
 LABEL org.opencontainers.image.vendor="Lotconn.org"
 LABEL org.opencontainers.image.licenses="MIT"
 LABEL org.opencontainers.image.title="FileMan dev-tools base image"

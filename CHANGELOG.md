@@ -14,41 +14,40 @@ messages for detailed descriptions.
 - Now using Qt 6.12 LTS, CMake 3.24, and C++20 as the standard and baseline project-wide
 - Library name is now PascalCase "FileMan" (e.g. `libFileMan.so`, `FileMan.dll` etc)
 - Router header renamed to `FileMan`; includes now need to use as `<FileMan>`
-- Removed `create()` as QmlEngine was never calling it owing to the availability of the default
-  constructor
 - Dropped explicit enablement of position independent code in build. Build system however, may still
   enable it by default but this isn't enforced anymore now.
-- `BUILD_SHARED_LIBS` and `BUILD_TESTING` flags passed during config time are now completely
-  ignored; need to use `FM_BUILD_AS` and `FM_BUILD_TESTS` instead
-- `rm_file_t::status_h()` renamed to `status_b()`
+- `BUILD_SHARED_LIBS` flag passed during config time are now completely ignored; need to use
+  `FM_BUILD_AS` instead
+- Removed `create()` as QmlEngine was never calling it owing to the availability of the default
+  constructor
 - `FileMan::Errno` renamed to `FileMan::Error`
 - The root store dir moved inside one-level deeper `<AppLocalDataDir>/store` versus previously
   `<AppLocalDataDir>/`. Directory structure within the root is retained.
 - Category directories in filesystem are now plural-type, e.g. "audios" for audio category and
   "images" for image category.
-- Name strings for Category enum now follow key name casing unlike all lower-case previously, e.g.
+- Name strings for `Category` enum now follow key name casing unlike all lower-case previously, e.g.
   `FileMan::Video` -> `Video`
 - `getDataDir()` renamed to `storeDir()` and returns a local file URL (QUrl) instead.
 - `getFileName()` renamed to `fileName()`. Attributes and behavior otherwise are retained.
 - `getCategoryDir()` renamed to `categoryDir()` and returns a local file URL (QUrl) instead.
 - `add_file_t` and `rm_file_t` are now type classes
-- Objects instantiated with the types are now separate entities unlike previously where all
+- Objects instantiated with these types are now separate entities unlike previously where all
   instances shared the same underlying data
-- `add_file_t::isNull()` and `rm_file_t::isNull()` dropped `noexcept` specifier
+- `noexcept` specifiers from `add_file_t::isNull()` and `rm_file_t::isNull()` were dropped
+- `rm_file_t::status_h()` renamed to `status_b()`
 
 ### New
 
-- Add some tests for the library, utlizing CTest. Testing is still immature and will develop through
-  the project's lifetime. Testing can be enabled using the flags `FM_BUILD_TESTS` for
-  project-specific testing or the global `BUILD_TESTING`.
+- Tests for the library were added, utlizing CTest. Testing is still immature and will develop
+  through the project's lifetime. Testing can be enabled using the flag `FM_BUILD_TESTS`.
 - `addFile()` method now takes an `overwrite` parameter to specify if existing files should be
   overwritten on new addition or not. The old syntax and behavior is still available as an overload
   of this new method.
 - `addFile()`'s return type `add_file_t` now carries an additional member providing the ID of the
-  added file. The corresponding data can be accessed using `id()` method in the type.
+  added file. The corresponding data can be accessed using `id()` method of the type.
 - Introduced three new `FileMan` class constructors each controlling application store directory in
   different ways.
-- Added `instanceExists()` to check singleton instance existence
+- Added a thread-safe `instanceExists()` to check singleton instance existence
 - Added `FileMan::Error::NotADir` enum as an alias for `ENOTDIR` (value 20). Would usually be
   returned if directory validation resolves to be not of directory type.
 - Added `FileMan::Error::NotUnique` representing `ENOTUNIQ` (value 76). Would usually be returned if
@@ -66,14 +65,42 @@ messages for detailed descriptions.
   all its associated links using the `id()` as provided by `addFile()`
 - `add_file_t` and `rm_file_t` types can now be used to construct mutable objects in QML along with
   individual member modifications through the methods and brace initialization, just like structs
+- Some utility headers were added: `fileman_config.hpp`, `fileman_configmacros.hpp` and
+  `fileman_versiontagging.hpp`
+- New `tools-base` image now contains all the required building tools, linters, formatters,
+  validators and extra programs for comprehensive development and CI tasks. This image now serves as
+  the base image for the `builder` image. Some new tools were also added.
+- New and necessary qt modules `qtlanguageserver` and `qttasktree` along with Qt debug symbols were
+  added in `builder` image
 
 ### Improvements
 
 - Multiline CMake generator expressions are moved to conditional blocks since this isn't a defined
   behavior and may not work in future.
-- `Private` class got renamed to `FileManPrivate` along with some other refactors to simplify the
-  design. Also follows Qt idiomatic style.
+- Exported symbols in the `FileMan` library now are versioned (i.e. `@@FileMan_M`). Version tagging
+  was implemented to enforce same or newer (minor) library version usage during load time and to
+  fail early on older library versions rather than lazily midway during call. On ELF binaries,
+  consumers can additionally check for a `.fileman_version` section in their applications to see
+  which FileMan version the application was linked against.
 - Added some branch prediction optimization
+- `Private` class got renamed to `FileManPrivate`. All private methods and data structures in
+  `FileMan` class were moved to this class, along with some other refactors to simplify the design,
+  following Qt idiomatic style. Methods from `internal-helpers` were moved to this class as static
+  members.
+- Consumers can opt to use some curated static methods of the `FileManPrivate` class by including
+  the `private/fileman_p.hpp` header but without any stability, behavior or availability guarantees.
+  These methods carry the `@@FileMan_M.n_PRIVATE_API` version.
+- The private class now makes up the `FileManPrivate` interface library, which is privately linked
+  with and exported for the `FileMan` library target as `Lotconn::FileManPrivate`. The header and
+  the source is now visible only to the `FileMan` target when building it. Headers are installed at
+  `<prefix>/include/Lotconn/FileMan/M.n.p/fileman_p.hpp` with separate `priv-devel` component
+  excluded from the default all.
+- All PIMPL data class types now use the common `FileManPrivateData` class
+- The singleton instance was made thread-safe on assignments and checks, and the memory ordering was
+  defined more tightly. The latter assures predictable instance managment even on platforms with
+  loosely ordered memory (e.g. arm64).
+- Added `logFatal` replacing `qFatal()` loggings. The logging prefix strings were also modified to
+  improve readability and visuals
 - Blobs having multiple symlinks pointing to it are now not flagged as inappropriate in
   `rmFile(const QUrl &)` instead of removing them blindly. This reduces chances of invalidating any
   other symlinks in the store. `refreshStore()` however keeps only the oldest symlink entry among
@@ -82,17 +109,17 @@ messages for detailed descriptions.
 - Relocatable attributes for `add_file_t` and `rm_file_t` classes were added avoiding deep copies
   where applicable and improving performance
 - File permission checks were made slightly more robust, and permission fixing now extends to store
-  files too. Also made clear distinctions about limited permission model on NTFS.
-- New directories made and files copied to store now have explicit permissions set
-- The private class now makes up the `FileManPrivate` interface library, which is privately linked
-  with and exported for the `FileMan` library target as `Lotconn::FileManPrivate`. The header and
-  the source is now visible only to the `FileMan` target itself. Headers are installed at
-  `<prefix>/include/Lotconn/FileMan/V.v.p/fileman_p.hpp` with separate `priv-devel` component
-  excluded from the default all.
+  files too. Also distinctions were made clearly about limited permission model on NTFS.
+- New directories created and files copied to store now have explicit permissions set
+- Various spec and OCI labels were added for both container images
+- `builder` image now uses the Qt-provided toolchain file available at install prefix by default
 
 ### Fixes
 
-- `BUILD_SHARED_LIBS=OFF` is now correctly respected
+- Enabling FileMan tests with `FM_BUILD_TESTS=ON` after configuring without now correctly enables
+  testing with CTest.
+- In a rare edge-case where QML engine goes through module refresh cycle (i.e. destroy -> new
+  construct), FileMan now doesn't cause a false fatal-abort anymore
 - Referencing `add_file_t` and `rm_file_t` after ownership transfer doesn't crash anymore
 - C++ standard is not enforced anymore when FileMan is included in downstream projects
 - Files in the application store can't be externally modified anymore; files are now reflinked
@@ -100,24 +127,30 @@ messages for detailed descriptions.
   the space increase for a reflinked file may range somewhere between 2-10% of the original file
   size, providing excellent space-efficiency proximity of hardlinking and platform agnostic way to
   mitigate the remote crafting security bug through a vector.
-- Dangling symlinks in the store are now removed on `refreshStore()` call
+- Dangling symlinks in the store are now correctly removed on `refreshStore()` call
 - Symlinks residing in the wrong category directory are also correctly cleaned by `refreshStore()`.
-- Files from store are now correctly and explicitly denied from adding
-- Enabling FileMan tests with `FM_BUILD_TESTS=ON` after configuring without now correctly enables
-  testing with ctest.
+- Files from store are now correctly denied from adding
+- `dnf` doesn't fail anymore on EPEL repo resolution while building the `builder` image; EPEL
+  repository URLs recently migrated from full spec version (10.x) to major version (10) only, which,
+  `--releasever=10.x` was enforcing against, thus failed.
+- `dnf clean` now removes the current system root's cache, not a non-existent `/mnt/sysroot/`
 
 ### Others
 
-- `internal-helpers` have been removed. All methods there have moved to `FileManPrivate` class as
-  static members.
-- All private methods and data structures in `FileMan` class also got moved to `FileManPrivate`
-- All PIMPL data class types now use `FileManPrivateData` class
+- Link-map files dynamically produced build-time are now available in the build directory for each
+  build target
+- Private class files `fileman_p.hpp` & `fileman_p.cpp` moved to `private/` directory in tree
+- `internal-helpers.hpp` and the associated `.cpp` were removed which serves no purpose anymore
+- Cmake-template `libFileMan.map.in` containing the exported symbols list, version tags and version
+  maps was added. This is used for appropriate symbol versioning during linking `FileMan` library.
+  The actual file is generated configure-time in the build directory. Not to be confused with
+  link-map files under build directory.
+- Shell-script `generate_initial_map.sh` was added helping to generate initial maplist for the
+  symbols map
 - Auto-formatting and linting enabled for almost all file-types used in the project. Relevant
   styling configurations are included in the tree.
-- Added `logFatal` for replacing `qFatal()` loggings. The logging prefix strings were also modified
-  to improve readability and visuals
-- Some private members were renamed, replaced and ammended
-- Also, C++ follows Qt's code style. Refer to <https://wiki.qt.io/Qt_Coding_Style> and
+- Some private members and statics were renamed, replaced and ammended
+- Also, C++ code-base follows Qt's code style. Refer to <https://wiki.qt.io/Qt_Coding_Style> and
   <https://wiki.qt.io/Qt_Coding_Style>.
 - Workspace configurations and extensions recommendations were added for proper VSCode/VSCodium
   environment setup
@@ -125,7 +158,9 @@ messages for detailed descriptions.
 - Documentation updates and fixes for new version, new and changed methods
 - Primary container registry switched back to `registry.gitlab.com/lotconn/fileman`. The available
   images can be browsed at <https://gitlab.com/lotconn/fileman/container_registry>
-- Private class files `fileman_p.hpp` & `fileman_p.cpp` moved to `private/` directory in tree
+- Image context directory moved to categorized folders; existing `builder` image now resides under
+  `image/builder/`
+- `CONTRIBUTING.md` now additionally includes IDE + environment setup and coding guides
 
 Full changelog: [`v2.0.2...v3.0.0`](https://gitlab.com/lotconn/fileman/-/compare/v2.0.2...v3.0.0)
 
