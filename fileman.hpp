@@ -19,6 +19,11 @@ class FM_EXPORT add_file_t
     Q_PROPERTY(QUrl location READ location WRITE setLocation)
     Q_PROPERTY(QString id READ id WRITE setId)
 
+    friend FM_EXPORT auto comparesEqual(const add_file_t &lhs, const add_file_t &rhs) noexcept
+            -> bool;
+
+    Q_DECLARE_EQUALITY_COMPARABLE(add_file_t)
+
     QSharedDataPointer<FileManPrivateData> d;
 
 public:
@@ -50,6 +55,11 @@ class FM_EXPORT rm_file_t
 
     Q_PROPERTY(int status_l READ status_l WRITE setStatus_l)
     Q_PROPERTY(int status_b READ status_b WRITE setStatus_b)
+    
+    friend FM_EXPORT auto comparesEqual(const rm_file_t &lhs, const rm_file_t &rhs) noexcept
+    -> bool;
+    
+    Q_DECLARE_EQUALITY_COMPARABLE(rm_file_t)
 
     QSharedDataPointer<FileManPrivateData> d;
 

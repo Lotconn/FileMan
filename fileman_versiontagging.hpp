@@ -95,10 +95,12 @@ struct alignas(16) VersionTag // NOLINT(*magic-numbers)
 #    define FM_VERSION_TAG_SECTION __attribute__((section("__DATA,.fileman_version")))
 #  endif
 #  define FM_VERSION_TAG_ATTRIBUTE __attribute__((visibility("hidden"), used))
-#  define FM_VERSION_TAG(sym, imp)              \
-      extern "C" Q_DECL_IMPORT const char(sym); \
-      FM_VERSION_TAG_ATTRIBUTE                  \
+// NOLINTBEGIN(*macro-parentheses)
+#  define FM_VERSION_TAG(sym, imp)             \
+      extern "C" Q_DECL_IMPORT const char sym; \
+      FM_VERSION_TAG_ATTRIBUTE                 \
       FM_VERSION_TAG_SECTION constexpr inline FileManTaggingPrivate::VersionTag sym##_use(&(sym))
+// NOLINTEND(*macro-parentheses)
 #endif
 
 // NOLINTBEGIN(*macro-usage)

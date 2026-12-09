@@ -63,8 +63,6 @@ messages for detailed descriptions.
   string names return `Category::None` on the former and `Error::Success` on the latter.
 - `rmFile(const QString &fileId)` overload allowing direct and more complete removal of blobs and
   all its associated links using the `id()` as provided by `addFile()`
-- `add_file_t` and `rm_file_t` types can now be used to construct mutable objects in QML along with
-  individual member modifications through the methods and brace initialization, just like structs
 - Some utility headers were added: `fileman_config.hpp`, `fileman_configmacros.hpp` and
   `fileman_versiontagging.hpp`
 - New `tools-base` image now contains all the required building tools, linters, formatters,
@@ -106,6 +104,9 @@ messages for detailed descriptions.
   other symlinks in the store. `refreshStore()` however keeps only the oldest symlink entry among
   the group. Facing such situation in real world is very much unlikely from first, unless in some
   filesystem error edge cases.
+- `add_file_t` and `rm_file_t` types can now be compared equal/not-equal and, just like struct, can
+  be used to construct mutable objects in QML along with individual member modifications through the
+  methods and brace initialization
 - Relocatable attributes for `add_file_t` and `rm_file_t` classes were added avoiding deep copies
   where applicable and improving performance
 - File permission checks were made slightly more robust, and permission fixing now extends to store

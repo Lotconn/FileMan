@@ -181,6 +181,8 @@ building FileMan requires
 - `nasm`
 - `ninja-build`.
 
+<!-- markdownlint-disable no-blanks-blockquote -->
+
 > [!Note]
 >
 > Packages refer to development packages where applicable. Generic package names are provided. These
@@ -191,6 +193,8 @@ building FileMan requires
 >
 > Qt versions older than 6.12 are not compatible. Build with project's latest tracking Qt version
 > before filing bugs.
+
+<!-- markdownlint-enable no-blanks-blockquote -->
 
 ##### For standalone Qt
 

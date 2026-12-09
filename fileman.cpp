@@ -20,6 +20,19 @@ add_file_t::~add_file_t()                           = default;
 auto add_file_t::operator=(const add_file_t &other) -> add_file_t &     = default;
 auto add_file_t::operator=(add_file_t &&other) noexcept -> add_file_t & = default;
 
+auto comparesEqual(const add_file_t &lhs, const add_file_t &rhs) noexcept -> bool
+// Private, friend
+{
+    if (lhs.d == rhs.d)
+        return true;
+
+    if (lhs.d == nullptr || rhs.d == nullptr)
+        return false;
+
+    return lhs.d->m_status == rhs.d->m_status && lhs.d->m_location == rhs.d->m_location
+            && lhs.d->m_id == rhs.d->m_id;
+}
+
 auto add_file_t::id() const -> QString
 {
     return (this->isNull()) ? QString{ } : this->d->m_id;
@@ -76,6 +89,18 @@ rm_file_t::~rm_file_t()                          = default;
 
 auto rm_file_t::operator=(const rm_file_t &other) -> rm_file_t &     = default;
 auto rm_file_t::operator=(rm_file_t &&other) noexcept -> rm_file_t & = default;
+
+auto comparesEqual(const rm_file_t &lhs, const rm_file_t &rhs) noexcept -> bool
+// Private, friend
+{
+    if (lhs.d == rhs.d)
+        return true;
+
+    if (lhs.d == nullptr || rhs.d == nullptr)
+        return false;
+
+    return lhs.d->m_status_b == rhs.d->m_status_b && lhs.d->m_status_l == rhs.d->m_status_l;
+}
 
 // True only after this object has been moved-from. A default-constructed rm_file_t is never null.
 auto rm_file_t::isNull() const -> bool
