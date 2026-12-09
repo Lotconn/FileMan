@@ -5,13 +5,23 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib)
 macro(package_add_test TESTNAME)
   # create an executable in which the tests will be stored
   qt_add_executable(${TESTNAME} ${ARGN})
-  set_target_properties(${TESTNAME} PROPERTIES FOLDER tests)
+  set(CMAKE_INCLUDE_CURRENT_DIR ON)
+  set_target_properties(${TESTNAME}
+                        PROPERTIES FOLDER tests/ WIN32_EXECUTABLE TRUE MACOSX_BUNDLE TRUE)
   target_include_directories(${TESTNAME}
                              PUBLIC
                                $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
                                $<INSTALL_INTERFACE:include>)
-  target_link_libraries(${TESTNAME} PRIVATE Qt::Core Lotconn::FileMan)
+  target_link_libraries(${TESTNAME} PRIVATE Qt::Core Qt::Test Lotconn::FileMan)
   add_test(NAME ${TESTNAME} COMMAND ${CMAKE_COMMAND} -E env $<TARGET_FILE:${TESTNAME}>)
+  qt_generate_deploy_app_script(TARGET ${TESTNAME} OUTPUT_SCRIPT deploy_script
+                                NO_UNSUPPORTED_PLATFORM_ERROR)
+
+  install(TARGETS ${TESNAME}
+          BUNDLE DESTINATION .
+          RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+          LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+  install(SCRIPT ${deploy_script})
 endmacro()
 
 macro(qml_add_module_test TESTNAME SOURCES QML_FILES)
@@ -203,6 +213,9 @@ set_tests_properties(test-qmlRootCtx-rmFile
                        PASS_REGULAR_EXPRESSION "\nqml:[ \t]+0 0\n" WORKING_DIRECTORY
                        ${CMAKE_CURRENT_SOURCE_DIR})
 
+package_add_test(test-add_file_t units/test-add_file_t.hpp units/test-add_file_t.cpp)
+package_add_test(test-rm_file_t units/test-rm_file_t.hpp units/test-rm_file_t.cpp)
+
 #
 # Black-box tests
 #
@@ -224,17 +237,3 @@ set_tests_properties(doubleInstance
                      PROPERTIES
                        PASS_REGULAR_EXPRESSION "only one instance.*exist" FAIL_REGULAR_EXPRESSION
                        "^file://([a-zA-Z]:)*(/.*)?FileManTests/libTest/store/\n")
-
-#
-# White-box tests
-#
-
-package_add_test(add_file_t whiteBox/add_file_t.cpp)
-set_tests_properties(add_file_t
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION "^Copied: true\nReferenced: true\nMoved: true\n")
-
-package_add_test(rm_file_t whiteBox/rm_file_t.cpp)
-set_tests_properties(rm_file_t
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION "^Copied: true\nReferenced: true\nMoved: true\n")

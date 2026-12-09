@@ -10,6 +10,10 @@
 class FileManPrivate;
 class FileManPrivateData;
 
+class tst_add_file_t;
+class tst_rm_file_t;
+class tst_FileMan;
+
 class FM_EXPORT add_file_t
 {
     Q_GADGET
@@ -19,6 +23,7 @@ class FM_EXPORT add_file_t
     Q_PROPERTY(QUrl location READ location WRITE setLocation)
     Q_PROPERTY(QString id READ id WRITE setId)
 
+    friend tst_add_file_t;
     friend FM_EXPORT auto comparesEqual(const add_file_t &lhs, const add_file_t &rhs) noexcept
             -> bool;
 
@@ -55,10 +60,11 @@ class FM_EXPORT rm_file_t
 
     Q_PROPERTY(int status_l READ status_l WRITE setStatus_l)
     Q_PROPERTY(int status_b READ status_b WRITE setStatus_b)
-    
+
+    friend tst_rm_file_t;
     friend FM_EXPORT auto comparesEqual(const rm_file_t &lhs, const rm_file_t &rhs) noexcept
-    -> bool;
-    
+            -> bool;
+
     Q_DECLARE_EQUALITY_COMPARABLE(rm_file_t)
 
     QSharedDataPointer<FileManPrivateData> d;
@@ -92,6 +98,7 @@ class FM_EXPORT FileMan : public QObject
     QML_ELEMENT
     QML_SINGLETON
 
+    friend tst_FileMan;
     FileManPrivate *const d_ptr;
 
 public:

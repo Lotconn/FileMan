@@ -306,6 +306,7 @@ endif()
 
 if(PROJECT_IS_TOP_LEVEL AND FM_BUILD_TESTS)
   message(STATUS "Adding tests/ for building")
+  find_package(Qt6 REQUIRED COMPONENTS Test)
   add_subdirectory(tests)
 endif()
 

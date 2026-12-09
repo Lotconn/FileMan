@@ -93,7 +93,7 @@ class FileManPrivate
     QHash<QString, QString>    m_linkToBlobDict;
     std::unique_ptr<QLockFile> p_storeLock;
     QMutex                     m_storeMutex;
-    std::atomic<bool>          m_storeManaged;
+    std::atomic<bool>          m_storeManaged = false;
     QReadWriteLock             m_varLock{ QReadWriteLock::Recursive };
 
     ////////////////////////////////////////////////////////////////////////////////////////////////
