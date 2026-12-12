@@ -104,11 +104,13 @@ messages for detailed descriptions.
   other symlinks in the store. `refreshStore()` however keeps only the oldest symlink entry among
   the group. Facing such situation in real world is very much unlikely from first, unless in some
   filesystem error edge cases.
-- `add_file_t` and `rm_file_t` types can now be compared equal/not-equal and, just like struct, can
-  be used to construct mutable objects in QML along with individual member modifications through the
-  methods and brace initialization
+- `add_file_t` and `rm_file_t` types can now be equality compared and, just like struct, can be used
+  to construct mutable objects in QML along with individual member modifications through the
+  methods, and brace initialization. However, the `FileMan` module needs to be imported in a custom
+  namespace for instantiating objects from these types (e.g. `let myvar = new FM.add_file_t`)
 - Relocatable attributes for `add_file_t` and `rm_file_t` classes were added avoiding deep copies
   where applicable and improving performance
+- `add_file_t::isNull()` and `rm_file_t::isNull()` are now invokable from QML
 - File permission checks were made slightly more robust, and permission fixing now extends to store
   files too. Also distinctions were made clearly about limited permission model on NTFS.
 - New directories created and files copied to store now have explicit permissions set

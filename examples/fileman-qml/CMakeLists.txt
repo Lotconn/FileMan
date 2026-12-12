@@ -136,7 +136,7 @@ endif()
 
 get_target_property(fm_plugin_type ${fm_plugin_target} TYPE)
 if(fm_plugin_type STREQUAL "STATIC_LIBRARY")
-  target_compile_definitions(${target_name} PRIVATE FM_STATIC_PLUGIN)
+  target_compile_definitions(${target_name} PRIVATE FM_STATICPLUGIN)
 
   #[KEY:Link against FileManplugin for static building]
   target_link_libraries(${target_name} PRIVATE ${fm_plugin_target})

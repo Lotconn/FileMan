@@ -20,7 +20,7 @@ or [KEY::extra comments].
 #include <QQmlApplicationEngine>
 #include <QSocketNotifier>
 
-#ifdef FM_STATIC_PLUGIN
+#ifdef FM_STATICPLUGIN
 
 //[KEY:BEGIN:Required for static linking]
 #  include <QtQml/QQmlExtensionPlugin>

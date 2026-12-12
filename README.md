@@ -1097,11 +1097,6 @@ const result = FileMan.addFile(fileUrl)
 
 _That's it!_
 
-> [!Important]
->
-> FileMan's types and members are accessible only inside "FileMan" scope. Qt doesn't allow importing
-> the module on a custom namespace.
-
 Refer to the [QML example](examples/fileman-qml/) for a basic working implementation.
 
 > [!Important]

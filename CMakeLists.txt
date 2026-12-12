@@ -134,7 +134,7 @@ qt_standard_project_setup(REQUIRES 6.12)
 qt_add_library(${PROJECT_NAME}Private INTERFACE)
 qt_add_qml_module(${PROJECT_NAME}
                   URI Lotconn.FileMan
-                  VERSION 3.0 ${FM_BUILD_AS}
+                  VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR} ${FM_BUILD_AS}
                   SOURCES
                     FileMan
                     fileman.hpp
@@ -159,15 +159,11 @@ qt_add_qml_module(${PROJECT_NAME}
                   OUTPUT_TARGETS fm_qml_mod_output_targets)
 
 # Some variables worth noting down
-qt_query_qml_module(${PROJECT_NAME}
-                    URI fm_qml_mod_uri
-                    VERSION fm_qml_mod_version
-                    TARGET_PATH fm_qml_mod_target_path
-                    QMLDIR fm_qml_mod_qmldir
-                    TYPEINFO fm_qml_mod_typeinfo)
+qt_query_qml_module(${PROJECT_NAME} QMLDIR fm_qml_mod_qmldir TYPEINFO fm_qml_mod_typeinfo)
 
 # Namespaces are always a good idea
 add_library(${fm_ns}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
+add_library(${fm_ns}::${PROJECT_NAME}plugin ALIAS ${PROJECT_NAME}plugin)
 add_library(${fm_ns}::${PROJECT_NAME}Private ALIAS ${PROJECT_NAME}Private)
 # fmt: off
 set_target_properties(${PROJECT_NAME} ${PROJECT_NAME}plugin
@@ -240,7 +236,7 @@ target_include_directories(${PROJECT_NAME}plugin
 
 #
 # Versionless invokes are preferred
-# Return types depends on Qt::Core & ::Qml, needs to be PUBLIC
+# Return types depends on Qt::Core & Qt::Qml, needs to be PUBLIC
 target_link_libraries(${PROJECT_NAME} PUBLIC Qt::Core Qt::Qml)
 target_link_libraries(${PROJECT_NAME}Private INTERFACE ${PROJECT_NAME})
 
@@ -306,7 +302,6 @@ endif()
 
 if(PROJECT_IS_TOP_LEVEL AND FM_BUILD_TESTS)
   message(STATUS "Adding tests/ for building")
-  find_package(Qt6 REQUIRED COMPONENTS Test)
   add_subdirectory(tests)
 endif()
 
@@ -361,7 +356,7 @@ install(EXPORT ${PROJECT_NAME}Targets
         FILE ${PROJECT_NAME}Targets.cmake
         DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
         COMPONENT devel
-        NAMESPACE Lotconn::)
+        NAMESPACE "${fm_ns}::")
 
 install(FILES
         "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_NAME}Config.cmake"

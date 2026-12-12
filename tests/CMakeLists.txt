@@ -1,72 +1,65 @@
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin)
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib)
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib)
+find_package(Qt6 REQUIRED COMPONENTS Qml QuickTest Test)
+
+add_definitions(-DQUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qmlUnitTests/")
+set(CMAKE_FOLDER "tests/")
+set(CMAKE_INCLUDE_CURRENT_DIR ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin/)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib/)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib/)
+set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/)
 
 macro(package_add_test TESTNAME)
   # create an executable in which the tests will be stored
   qt_add_executable(${TESTNAME} ${ARGN})
-  set(CMAKE_INCLUDE_CURRENT_DIR ON)
-  set_target_properties(${TESTNAME}
-                        PROPERTIES FOLDER tests/ WIN32_EXECUTABLE TRUE MACOSX_BUNDLE TRUE)
+
+  set_target_properties(${TESTNAME} PROPERTIES WIN32_EXECUTABLE TRUE MACOSX_BUNDLE TRUE)
+
   target_include_directories(${TESTNAME}
                              PUBLIC
                                $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
                                $<INSTALL_INTERFACE:include>)
   target_link_libraries(${TESTNAME} PRIVATE Qt::Core Qt::Test Lotconn::FileMan)
+
   add_test(NAME ${TESTNAME} COMMAND ${CMAKE_COMMAND} -E env $<TARGET_FILE:${TESTNAME}>)
+
   qt_generate_deploy_app_script(TARGET ${TESTNAME} OUTPUT_SCRIPT deploy_script
                                 NO_UNSUPPORTED_PLATFORM_ERROR)
 
-  install(TARGETS ${TESNAME}
+  install(TARGETS ${TESTNAME}
           BUNDLE DESTINATION .
           RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
           LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
   install(SCRIPT ${deploy_script})
 endmacro()
 
-macro(qml_add_module_test TESTNAME SOURCES QML_FILES)
-  find_package(Qt6 REQUIRED COMPONENTS Core Qml)
-  set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/)
+macro(qml_add_module_test TESTNAME SOURCES)
   string(REGEX REPLACE "^.*-" "" uri_name ${TESTNAME})
+
   qt_add_executable(${TESTNAME} ${SOURCES})
-  qt_add_qml_module(${TESTNAME} URI ${uri_name} QML_FILES ${QML_FILES} DEPENDENCIES Lotconn.FileMan)
-  set_target_properties(${TESTNAME} PROPERTIES FOLDER tests)
-  target_compile_definitions(${TESTNAME} PRIVATE APPNAME="${uri_name}")
-  target_include_directories(${TESTNAME}
-                             PRIVATE
-                               $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-                               $<INSTALL_INTERFACE:include>)
+  qt_add_qml_module(${TESTNAME} URI ${uri_name} DEPENDENCIES Lotconn.FileMan)
 
   get_target_property(fm_plugin_type Lotconn::FileMan TYPE)
+
   if(fm_plugin_type STREQUAL "STATIC_LIBRARY")
-    target_compile_definitions(${TESTNAME} PRIVATE FM_STATIC_PLUGIN)
-    target_link_libraries(${TESTNAME} PRIVATE Qt::Core Qt::Qml FileManplugin)
+    target_compile_definitions(${TESTNAME} PRIVATE FM_STATICPLUGIN)
+    target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest FileManplugin)
   else()
-    target_link_libraries(${TESTNAME} PRIVATE Qt::Core Qt::Qml Lotconn::FileMan)
+    target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest Lotconn::FileMan)
   endif()
+
   unset(fm_plugin_type)
 
-  add_test(NAME ${TESTNAME} COMMAND ${TESTNAME})
+  add_test(
+    NAME ${TESTNAME}
+    COMMAND ${CMAKE_COMMAND} -E env "QT_QPA_PLATFORM=offscreen" $<TARGET_FILE:${TESTNAME}>)
 endmacro()
 
-macro(qml_add_rootctx_test TESTNAME SOURCES QML_FILES)
-  find_package(Qt6 REQUIRED COMPONENTS Core Qml)
-  get_filename_component(dir_name ${QML_FILES} DIRECTORY)
-  string(REGEX REPLACE "^.*-" "" app_name ${TESTNAME})
+macro(qml_add_rootctx_test TESTNAME SOURCES)
   qt_add_executable(${TESTNAME} ${SOURCES})
-  set_target_properties(${TESTNAME} PROPERTIES FOLDER tests)
-  target_compile_definitions(${TESTNAME} PRIVATE APPNAME="${app_name}")
-  target_include_directories(${TESTNAME}
-                             PRIVATE
-                               $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-                               $<INSTALL_INTERFACE:include>)
-  target_link_libraries(${TESTNAME} PRIVATE Qt::Core Qt::Qml Lotconn::FileMan)
-  qt_add_resources(${TESTNAME} "qml-files-${app_name}"
-                   PREFIX "${app_name}"
-                   BASE "${dir_name}"
-                   FILES "${QML_FILES}")
-
-  add_test(NAME ${TESTNAME} COMMAND ${TESTNAME})
+  target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest Lotconn::FileMan)
+  add_test(
+    NAME ${TESTNAME}
+    COMMAND ${CMAKE_COMMAND} -E env "QT_QPA_PLATFORM=offscreen" $<TARGET_FILE:${TESTNAME}>)
 endmacro()
 
 #
@@ -148,73 +141,81 @@ package_add_test(test-refreshStore smokeTest/publicMethods/test-refreshStore.cpp
 # Qml module tests
 #
 
-qml_add_module_test(test-qmlModule-storeDir smokeTest/QmlModule/main.cpp
-                    smokeTest/QmlModule/storeDir/Main.qml)
-set_tests_properties(test-qmlModule-storeDir
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION
-                       "^qml:[ \t]+file:\/\/([a-zA-Z]:)*(/.*)?FileManModuleTests/storeDir/store/\n")
+# qml_add_module_test(test-qmlModule-storeDir smokeTest/QmlModule/main.cpp
+#                     smokeTest/QmlModule/storeDir/Main.qml)
+# set_tests_properties(test-qmlModule-storeDir
+#                      PROPERTIES
+#                        PASS_REGULAR_EXPRESSION
+# "^qml:[ \t]+file:\/\/([a-zA-Z]:)*(/.*)?FileManModuleTests/storeDir/store/\n")
 
-qml_add_module_test(test-qmlModule-categoryToString smokeTest/QmlModule/main.cpp
-                    smokeTest/QmlModule/categoryToString/Main.qml)
-set_tests_properties(test-qmlModule-categoryToString
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION
-                       "^qml:[ \t]+\nqml:[ \t]+Audio\nqml:[ \t]+Image\nqml:[ \t]+Video\nqml:[ \t]+\n"
-)
+# qml_add_module_test(test-qmlModule-categoryToString smokeTest/QmlModule/main.cpp
+#                     smokeTest/QmlModule/categoryToString/Main.qml)
+# set_tests_properties(test-qmlModule-categoryToString
+#                      PROPERTIES
+#                        PASS_REGULAR_EXPRESSION
+# "^qml:[ \t]+\nqml:[ \t]+Audio\nqml:[ \t]+Image\nqml:[ \t]+Video\nqml:[ \t]+\n"
+# )
 
-qml_add_module_test(test-qmlModule-addFile smokeTest/QmlModule/main.cpp
-                    smokeTest/QmlModule/addFile/Main.qml)
-set_tests_properties(test-qmlModule-addFile
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION
-                       "\nqml:[ \t]+0 file://(/.*)?FileManModuleTests/addFile/store/audios/a00\.ac3(\.lnk)?\nqml:[ \t]+0 file://(/.*)?FileManModuleTests/addFile/store/images/i00\.png(\.lnk)?\nqml:[ \t]+0 file://(/.*)?FileManModuleTests/addFile/store/audios/a01\.flac(\.lnk)?\nqml:[ \t]+0 file://(/.*)?FileManModuleTests/addFile/store/videos/v00\.mp4(\.lnk)?\n"
-                       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+# qml_add_module_test(test-qmlModule-addFile smokeTest/QmlModule/main.cpp
+#                     smokeTest/QmlModule/addFile/Main.qml)
+# set_tests_properties(test-qmlModule-addFile
+#                      PROPERTIES
+#                        PASS_REGULAR_EXPRESSION
+# "\nqml:[ \t]+0 file://(/.*)?FileManModuleTests/addFile/store/audios/a00\.ac3(\.lnk)?\nqml:[ \t]+0
+# file://(/.*)?FileManModuleTests/addFile/store/images/i00\.png(\.lnk)?\nqml:[ \t]+0
+# file://(/.*)?FileManModuleTests/addFile/store/audios/a01\.flac(\.lnk)?\nqml:[ \t]+0
+# file://(/.*)?FileManModuleTests/addFile/store/videos/v00\.mp4(\.lnk)?\n"
+#                        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
-qml_add_module_test(test-qmlModule-rmFile smokeTest/QmlModule/main.cpp
-                    smokeTest/QmlModule/rmFile/Main.qml)
-set_tests_properties(test-qmlModule-rmFile
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION "\nqml:[ \t]+0 0\n" WORKING_DIRECTORY
-                       ${CMAKE_CURRENT_SOURCE_DIR})
+# qml_add_module_test(test-qmlModule-rmFile smokeTest/QmlModule/main.cpp
+#                     smokeTest/QmlModule/rmFile/Main.qml)
+# set_tests_properties(test-qmlModule-rmFile
+#                      PROPERTIES
+#                        PASS_REGULAR_EXPRESSION "\nqml:[ \t]+0 0\n" WORKING_DIRECTORY
+#                        ${CMAKE_CURRENT_SOURCE_DIR})
 
 #
 # QML root context tests
 #
 
-qml_add_rootctx_test(test-qmlRootCtx-storeDir smokeTest/QmlRootCtx/main.cpp
-                     smokeTest/QmlRootCtx/storeDir/Main.qml)
-set_tests_properties(test-qmlRootCtx-storeDir
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION
-                       "^qml:[ \t]+file:\/\/([a-zA-Z]:)*(/.*)?FileManRootCtxTests/storeDir/store/\n"
-)
+# qml_add_rootctx_test(test-qmlRootCtx-storeDir smokeTest/QmlRootCtx/main.cpp
+#                      smokeTest/QmlRootCtx/storeDir/Main.qml)
+# set_tests_properties(test-qmlRootCtx-storeDir
+#                      PROPERTIES
+#                        PASS_REGULAR_EXPRESSION
+# "^qml:[ \t]+file:\/\/([a-zA-Z]:)*(/.*)?FileManRootCtxTests/storeDir/store/\n"
+# )
 
-qml_add_rootctx_test(test-qmlRootCtx-categoryToString smokeTest/QmlRootCtx/main.cpp
-                     smokeTest/QmlRootCtx/categoryToString/Main.qml)
-set_tests_properties(test-qmlRootCtx-categoryToString
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION
-                       "^qml:[ \t]+\nqml:[ \t]+Audio\nqml:[ \t]+Image\nqml:[ \t]+Video\nqml:[ \t]+\n"
-)
+# qml_add_rootctx_test(test-qmlRootCtx-categoryToString smokeTest/QmlRootCtx/main.cpp
+#                      smokeTest/QmlRootCtx/categoryToString/Main.qml)
+# set_tests_properties(test-qmlRootCtx-categoryToString
+#                      PROPERTIES
+#                        PASS_REGULAR_EXPRESSION
+# "^qml:[ \t]+\nqml:[ \t]+Audio\nqml:[ \t]+Image\nqml:[ \t]+Video\nqml:[ \t]+\n"
+# )
 
-qml_add_rootctx_test(test-qmlRootCtx-addFile smokeTest/QmlRootCtx/main.cpp
-                     smokeTest/QmlRootCtx/addFile/Main.qml)
-set_tests_properties(test-qmlRootCtx-addFile
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION
-                       "\nqml:[ \t]+0 file://(/.*)?FileManRootCtxTests/addFile/store/audios/a00\.ac3(\.lnk)?\nqml:[ \t]+0 file://(/.*)?FileManRootCtxTests/addFile/store/images/i00\.png(\.lnk)?\nqml:[ \t]+0 file://(/.*)?FileManRootCtxTests/addFile/store/audios/a01\.flac(\.lnk)?\nqml:[ \t]+0 file://(/.*)?FileManRootCtxTests/addFile/store/videos/v00\.mp4(\.lnk)?\n"
-                       WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+# qml_add_rootctx_test(test-qmlRootCtx-addFile smokeTest/QmlRootCtx/main.cpp
+#                      smokeTest/QmlRootCtx/addFile/Main.qml)
+# set_tests_properties(test-qmlRootCtx-addFile
+#                      PROPERTIES
+#                        PASS_REGULAR_EXPRESSION
+# "\nqml:[ \t]+0 file://(/.*)?FileManRootCtxTests/addFile/store/audios/a00\.ac3(\.lnk)?\nqml:[ \t]+0
+# file://(/.*)?FileManRootCtxTests/addFile/store/images/i00\.png(\.lnk)?\nqml:[ \t]+0
+# file://(/.*)?FileManRootCtxTests/addFile/store/audios/a01\.flac(\.lnk)?\nqml:[ \t]+0
+# file://(/.*)?FileManRootCtxTests/addFile/store/videos/v00\.mp4(\.lnk)?\n"
+#                        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
-qml_add_rootctx_test(test-qmlRootCtx-rmFile smokeTest/QmlRootCtx/main.cpp
-                     smokeTest/QmlRootCtx/rmFile/Main.qml)
-set_tests_properties(test-qmlRootCtx-rmFile
-                     PROPERTIES
-                       PASS_REGULAR_EXPRESSION "\nqml:[ \t]+0 0\n" WORKING_DIRECTORY
-                       ${CMAKE_CURRENT_SOURCE_DIR})
+# qml_add_rootctx_test(test-qmlRootCtx-rmFile smokeTest/QmlRootCtx/main.cpp
+#                      smokeTest/QmlRootCtx/rmFile/Main.qml)
+# set_tests_properties(test-qmlRootCtx-rmFile
+#                      PROPERTIES
+#                        PASS_REGULAR_EXPRESSION "\nqml:[ \t]+0 0\n" WORKING_DIRECTORY
+#                        ${CMAKE_CURRENT_SOURCE_DIR})
 
-package_add_test(test-add_file_t units/test-add_file_t.hpp units/test-add_file_t.cpp)
-package_add_test(test-rm_file_t units/test-rm_file_t.hpp units/test-rm_file_t.cpp)
+package_add_test(unitTest-add_file_t unitTests/tst_add_file_t.hpp unitTests/tst_add_file_t.cpp)
+package_add_test(unitTest-rm_file_t unitTests/tst_rm_file_t.hpp unitTests/tst_rm_file_t.cpp)
+qml_add_module_test(unitTestsQmlModule qmlUnitTests/main_module.cpp)
+qml_add_rootctx_test(unitTestsQmlRootCtx qmlUnitTests/main_rootCtx.cpp)
 
 #
 # Black-box tests

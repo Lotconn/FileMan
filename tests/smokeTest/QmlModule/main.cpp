@@ -1,7 +1,7 @@
 #include <QCoreApplication>
 #include <QQmlApplicationEngine>
 
-#ifdef FM_STATIC_PLUGIN
+#ifdef FM_STATICPLUGIN
 #  include <QtQml/QQmlExtensionPlugin>
 Q_IMPORT_QML_PLUGIN(Lotconn_FileManPlugin)
 #endif

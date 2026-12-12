@@ -1,6 +1,6 @@
 #include <private/fileman_p.hpp>
 
-#include "test-rm_file_t.hpp"
+#include "tst_rm_file_t.hpp"
 
 auto tst_rm_file_t::initTestCase_data() noexcept -> void
 {
@@ -74,6 +74,7 @@ auto tst_rm_file_t::operators() noexcept -> void
     QFETCH_GLOBAL(int, status_b);
 
     const rm_file_t empty;
+    rm_file_t       m_empty;
 
     // default construction operator==() test
     if (qstrcmp(QTest::currentGlobalDataTag(), "default") == 0) {
@@ -99,11 +100,14 @@ auto tst_rm_file_t::operators() noexcept -> void
     const auto &c_var    = var;
     // operator=(const rm_file_t &other)
     const auto  var_cp_1 = var; // NOLINT(*unnecessary-copy*)
+    auto        var_cp_2 = var; // NOLINT(*unnecessary-copy*)
 
-    // Ref count upto now should be exactly 2
-    QCOMPARE(var_cp_1.d->ref.loadRelaxed(), 2);
+    // Ref count upto now should be exactly 3
+    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
 
-    // data objects operator==() test
+    // data objects operator==() test; shared-data must not detach
+
+    // mutable vs const
     QVERIFY(var == var_cp_1);
     QVERIFY(var_cp_1 == var);
     QVERIFY(!(var != var_cp_1));
@@ -111,26 +115,63 @@ auto tst_rm_file_t::operators() noexcept -> void
     QCOMPARE_EQ(var_cp_1, var);
     QCOMPARE(var, var_cp_1);
 
-    // data objects operator!=() test
+    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
+
+    // mutable vs mutable
+    QVERIFY(var == var_cp_2);
+    QVERIFY(var_cp_2 == var);
+    QVERIFY(!(var != var_cp_2));
+    QCOMPARE_EQ(var, var_cp_2);
+    QCOMPARE_EQ(var_cp_2, var);
+    QCOMPARE(var, var_cp_2);
+
+    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
+
+    // data objects operator!=() test; shared-data must not detach
+
+    // mutable vs const
     QVERIFY(var != empty);
     QVERIFY(empty != var);
     QVERIFY(!(var == empty));
     QCOMPARE_NE(var, empty);
     QCOMPARE_NE(empty, var);
 
-    auto var_cp_2 = var; // NOLINT(*unnecessary-copy*)
+    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
 
-    // operator=(rm_file_t &&other) test
+    // mutable vs mutable
+    QVERIFY(var != m_empty);
+    QVERIFY(m_empty != var);
+    QVERIFY(!(var == m_empty));
+    QCOMPARE_NE(var, m_empty);
+    QCOMPARE_NE(m_empty, var);
+
+    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
+
+    // operator=(add_file_t &&other) test
     const auto var_mv = std::move(var);
     QCOMPARE(c_var.d, nullptr);
     QCOMPARE(var_cp_1, var_mv);
 
-    // empty-vs-null objects operator!=() test
+    // empty-vs-null objects operator!=() test; shared-data must not detach
+
+    // mutable vs const
     QVERIFY(var != empty);
     QVERIFY(empty != var);
     QVERIFY(!(var == empty));
     QCOMPARE_NE(var, empty);
     QCOMPARE_NE(empty, var);
+
+    QCOMPARE(var_cp_1.d->ref.loadRelaxed(), 3);
+
+    // mutable vs mutable
+
+    QVERIFY(var != m_empty);
+    QVERIFY(m_empty != var);
+    QVERIFY(!(var == m_empty));
+    QCOMPARE_NE(var, m_empty);
+    QCOMPARE_NE(m_empty, var);
+
+    QCOMPARE(var_cp_1.d->ref.loadRelaxed(), 3);
 
     // The following shouldn't be segfaulting; null objects operator==() test
     var_cp_2.d.reset();

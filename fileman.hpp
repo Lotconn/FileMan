@@ -18,6 +18,7 @@ class FM_EXPORT add_file_t
 {
     Q_GADGET
     QML_VALUE_TYPE(add_file_t)
+    QML_CONSTRUCTIBLE_VALUE
 
     Q_PROPERTY(int status READ status WRITE setStatus)
     Q_PROPERTY(QUrl location READ location WRITE setLocation)
@@ -32,8 +33,8 @@ class FM_EXPORT add_file_t
     QSharedDataPointer<FileManPrivateData> d;
 
 public:
-    add_file_t();
-    add_file_t(int status, const QUrl &location, const QString &id);
+    Q_INVOKABLE add_file_t();
+    Q_INVOKABLE add_file_t(int status, const QUrl &location, const QString &id);
 
     add_file_t(const add_file_t &other);
     add_file_t(add_file_t &&other) noexcept;
@@ -43,8 +44,9 @@ public:
     auto operator=(const add_file_t &other) -> add_file_t &;
     auto operator=(add_file_t &&other) noexcept -> add_file_t &;
 
+    Q_INVOKABLE [[nodiscard]] auto isNull() const -> bool;
+
     [[nodiscard]] auto id() const -> QString;
-    [[nodiscard]] auto isNull() const -> bool;
     [[nodiscard]] auto location() const -> QUrl;
     auto               setStatus(int status) -> void;
     auto               setLocation(const QUrl &location) -> void;
@@ -57,6 +59,7 @@ class FM_EXPORT rm_file_t
 {
     Q_GADGET
     QML_VALUE_TYPE(rm_file_t)
+    QML_CONSTRUCTIBLE_VALUE
 
     Q_PROPERTY(int status_l READ status_l WRITE setStatus_l)
     Q_PROPERTY(int status_b READ status_b WRITE setStatus_b)
@@ -70,8 +73,8 @@ class FM_EXPORT rm_file_t
     QSharedDataPointer<FileManPrivateData> d;
 
 public:
-    rm_file_t();
-    rm_file_t(int status_l, int status_b);
+    Q_INVOKABLE rm_file_t();
+    Q_INVOKABLE rm_file_t(int status_l, int status_b);
 
     rm_file_t(const rm_file_t &other);
     rm_file_t(rm_file_t &&other) noexcept;
@@ -81,7 +84,8 @@ public:
     auto operator=(const rm_file_t &other) -> rm_file_t &;
     auto operator=(rm_file_t &&other) noexcept -> rm_file_t &;
 
-    [[nodiscard]] auto isNull() const -> bool;
+    Q_INVOKABLE [[nodiscard]] auto isNull() const -> bool;
+
     auto               setStatus_b(int status_b) -> void;
     auto               setStatus_l(int status_l) -> void;
     [[nodiscard]] auto status_l() const -> int;
