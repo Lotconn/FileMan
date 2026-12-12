@@ -13,30 +13,31 @@ required to.
 
 ```sh
 ./
-├── cmake-configs/        # Split cmake configs and templates
-├── examples/             # Example applications utilizing FileMan
-├── images/               # Container image context folders with builder files
+├── cmake-configs/              # Split cmake configs
+├── cmake-templates/            # Various cmake template files
+├── examples/                   # Example applications utilizing FileMan
+├── images/                     # Container image context folders with builder files
 ├── private/
-│   ├── fileman_p.cpp     # FileManPrivate class implementation
-│   └── fileman_p.hpp     # FileManPrivate header
-├── tests/                # Project tests
-├── toolchain-templates/  # Cmake toolchain templates
-├── .gitlab-ci.yml        # GitLab CI config
-├── .*                    # Various git, formatting, linting and IDE configs
-├── CMakeLists.txt        # Main cmake file
-├── FileManConfig.cmake   # Cmake package config file
-├── FileMan               # FileMan routing header
-├── fileman.hpp           # FileMan header
-├── fileman.cpp           # FileMan class implementation
-├── *.cpp                 # FileMan public API implementations
-├── LICENSE               # Project license
-├── CLAUDE.md             # Agent instructions file
-├── CHANGELOG.md          # Project changelog
-├── CONTRIBUTING.md       # Building, contributing and coding guidelines (this file)
-├── MIGRATING.md          # Migrating guide from old version
-└── README.md             # Read this first!!!
-
-
+│   ├── fileman_p.cpp           # FileManPrivate class implementation
+│   └── fileman_p.hpp           # FileManPrivate header
+├── tests/                      # Project tests
+├── toolchain-templates/        # Cmake toolchain templates
+├── .gitlab-ci.yml              # GitLab CI config
+├── .*                          # Various git, formatting, linting and IDE configs
+├── CMakeLists.txt              # Main cmake file
+├── FileMan                     # FileMan routing header
+├── fileman.hpp                 # FileMan header
+├── fileman_configmacros.hpp      # Useful macros declarations
+├── fileman_versiontagging.hpp    # Version tagging header
+├── fileman.cpp                 # FileMan class implementation
+├── generate_initial_map.sh     # Initial symbol version-map generator script
+├── *.cpp                       # FileMan public API & header implementations
+├── LICENSE                     # Project license
+├── CLAUDE.md                   # Agent instructions file
+├── CHANGELOG.md                # Project changelog
+├── CONTRIBUTING.md             # Building, contributing and coding guidelines (this file)
+├── MIGRATING.md                # Migrating guide from old version
+└── README.md                   # Read this first!!!
 ```
 
 This project uses CMake as the build environment. Minimum required is 3.24 with highest policy set

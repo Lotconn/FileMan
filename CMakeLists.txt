@@ -104,7 +104,7 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake-templates/fileman_config.hpp.in
                ${CMAKE_CURRENT_BINARY_DIR}/fileman_config.hpp
                @ONLY)
 
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake-configs/ExtraCPackConfig.cmake.in
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake-templates/ExtraCPackConfig.cmake.in
                ${CMAKE_CURRENT_BINARY_DIR}/ExtraCPackConfig.cmake
                @ONLY)
 set(CPACK_PROJECT_CONFIG_FILE ${CMAKE_CURRENT_BINARY_DIR}/ExtraCPackConfig.cmake)
@@ -359,7 +359,7 @@ install(EXPORT ${PROJECT_NAME}Targets
         NAMESPACE "${fm_ns}::")
 
 install(FILES
-        "${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_NAME}Config.cmake"
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake-configs/${PROJECT_NAME}Config.cmake"
         "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
         DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
         COMPONENT devel)

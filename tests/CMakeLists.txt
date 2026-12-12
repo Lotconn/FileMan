@@ -38,13 +38,14 @@ macro(qml_add_module_test TESTNAME SOURCES)
   qt_add_executable(${TESTNAME} ${SOURCES})
   qt_add_qml_module(${TESTNAME} URI ${uri_name} DEPENDENCIES Lotconn.FileMan)
 
+  target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest)
   get_target_property(fm_plugin_type Lotconn::FileMan TYPE)
 
   if(fm_plugin_type STREQUAL "STATIC_LIBRARY")
     target_compile_definitions(${TESTNAME} PRIVATE FM_STATICPLUGIN)
-    target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest FileManplugin)
+    target_link_libraries(${TESTNAME} PRIVATE Lotconn::FileManplugin)
   else()
-    target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest Lotconn::FileMan)
+    target_link_libraries(${TESTNAME} PRIVATE Lotconn::FileMan)
   endif()
 
   unset(fm_plugin_type)

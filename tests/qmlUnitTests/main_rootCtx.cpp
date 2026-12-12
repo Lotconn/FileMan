@@ -25,6 +25,16 @@ public slots:
 
     static auto qmlEngineAvailable(QQmlEngine *engine) -> void
     {
+        QStringList paths;
+
+        for (const auto &path : engine->importPathList()) {
+            if (path != "qrc:/qt/qml" && !path.contains("tests/qml") && !path.contains("build")) {
+                paths.append(path);
+            }
+        }
+
+        engine->setImportPathList(paths);
+
         if (!FileMan::instanceExists())
             new FileMan{ engine };
 
