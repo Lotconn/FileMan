@@ -31,9 +31,9 @@ public:
 
     QString m_id;
     QUrl    m_location;
-    int     m_status   = 0;
-    int     m_status_b = 0;
-    int     m_status_l = 0;
+    int     m_status   = -1;
+    int     m_status_b = -1;
+    int     m_status_l = -1;
 };
 
 class FileManPrivate

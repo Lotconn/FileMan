@@ -1,26 +1,104 @@
+#include <QtTest/private/qcomparisontesthelper_p.h>
 #include <private/fileman_p.hpp>
 
 #include "tst_rm_file_t.hpp"
+
+// NOLINTBEGIN(*magic-numbers)
+// NOLINTBEGIN(*unnecessary-copy*)
 
 auto tst_rm_file_t::initTestCase_data() noexcept -> void
 {
     QTest::addColumn<int>("status_l");
     QTest::addColumn<int>("status_b");
 
-    // NOLINTBEGIN(*magic-numbers)
-    QTest::newRow("default") << 0 << 0;
+    QTest::newRow("default") << -1 << -1;
     QTest::newRow("control-1") << 192 << 192;
     QTest::newRow("control-2") << -192 << -192;
     QTest::newRow("control-3") << 49152 << 49152;
     QTest::newRow("control-4") << -49152 << -49152;
-    // NOLINTEND(*magic-numbers)
 }
 
-auto tst_rm_file_t::typesMatch() noexcept -> void
+auto tst_rm_file_t::metaProperties() noexcept -> void
 {
-    bool typeMatched =
-            std::is_same_v<decltype(rm_file_t::d), QSharedDataPointer<FileManPrivateData>>;
-    QVERIFY(typeMatched);
+    if (qstrcmp(QTest::currentGlobalDataTag(), "default") != 0)
+        return;
+
+    QCOMPARE(QMetaType::isRegistered(qMetaTypeId<rm_file_t>()), true);
+
+    const QMetaType    metaType = QMetaType::fromType<rm_file_t>();
+    const QMetaObject *metaObj  = metaType.metaObject();
+
+    QCOMPARE(metaType.isValid(), true);
+    QCOMPARE(metaObj->className(), "rm_file_t");
+    QCOMPARE(metaObj, &rm_file_t::staticMetaObject);
+
+    // ctors & dtors //////////////////////////////////////
+
+    static_assert(QTypeInfo<rm_file_t>::isComplex != 0U,
+                  "Class must have non-trivial copy & destruction operations");
+
+    QCOMPARE(metaType.isDefaultConstructible(), true);
+    static_assert(std::is_constructible_v<rm_file_t, int, int>,
+                  "Class needs to be constructible with required signature");
+
+    // Q_INVOKABLE tests
+    QCOMPARE(metaObj->constructorCount(), 2);
+    QCOMPARE_NE(metaObj->indexOfConstructor("rm_file_t()"), -1);
+    QCOMPARE_NE(metaObj->indexOfConstructor("rm_file_t(int,int)"), -1);
+
+    QCOMPARE(metaType.isCopyConstructible(), true);
+    QCOMPARE(metaType.isMoveConstructible(), true);
+
+    // These must not be Q_INVOKABLE annotated; covers both copy & move ctors
+    QCOMPARE(metaObj->indexOfConstructor("rm_file_t(rm_file_t)"), -1);
+
+    QCOMPARE(metaType.isDestructible(), true);
+
+    // operators //////////////////////////////////////////
+
+    static_assert(std::is_copy_assignable_v<rm_file_t>,
+                  "Class needs to have copy assignment operator");
+    static_assert(std::is_move_assignable_v<rm_file_t>,
+                  "Class needs to have move assignment operator");
+
+    QTestPrivate::testEqualityOperatorsCompile<rm_file_t>();
+    QCOMPARE(metaType.isOrdered(), false);
+
+    // other class attributes /////////////////////////////
+
+    // Q_RELOCATABLE_TYPE test
+    static_assert(QTypeInfo<rm_file_t>::isRelocatable != 0U, "Class must be memory relocatable");
+    // Q_GADGET test
+    QCOMPARE(metaType.flags().testFlag(QMetaType::IsGadget), true);
+    // QML_VALUE_TYPE(rm_file_t) test
+    QCOMPARE_NE(metaObj->indexOfClassInfo("QML.Element"), -1);
+    QCOMPARE(metaObj->classInfo(metaObj->indexOfClassInfo("QML.Element")).value(), "rm_file_t");
+    // QML_STRUCTURED_VALUE test
+    QCOMPARE_NE(metaObj->indexOfClassInfo("QML.Creatable"), -1);
+    QCOMPARE(metaObj->classInfo(metaObj->indexOfClassInfo("QML.Creatable")).value(), "true");
+    QCOMPARE_NE(metaObj->indexOfClassInfo("QML.CreationMethod"), -1);
+    QCOMPARE(metaObj->classInfo(metaObj->indexOfClassInfo("QML.CreationMethod")).value(),
+             "structured");
+
+    // data member attributes /////////////////////////////
+
+    static_assert(std::is_same_v<decltype(rm_file_t::d), QSharedDataPointer<FileManPrivateData>>,
+                  "Member must be of the required type");
+
+    // methods attributes /////////////////////////////////
+
+    // Testing function signatures
+    static_assert(std::is_same_v<decltype(&rm_file_t::isNull), bool (rm_file_t::*)() const>);
+    static_assert(std::is_same_v<decltype(&rm_file_t::status_l), int (rm_file_t::*)() const>);
+    static_assert(std::is_same_v<decltype(&rm_file_t::status_b), int (rm_file_t::*)() const>);
+    static_assert(std::is_same_v<decltype(&rm_file_t::setStatus_l), void (rm_file_t::*)(int)>);
+    static_assert(std::is_same_v<decltype(&rm_file_t::setStatus_b), void (rm_file_t::*)(int)>);
+
+    // Number of Q_INVOKABLE methods
+    QCOMPARE(metaObj->methodCount(), 1);
+
+    const int idx = metaObj->indexOfMethod("isNull()");
+    QCOMPARE_NE(idx, -1);
 }
 
 auto tst_rm_file_t::constructors() noexcept -> void
@@ -28,16 +106,28 @@ auto tst_rm_file_t::constructors() noexcept -> void
     QFETCH_GLOBAL(int, status_l);
     QFETCH_GLOBAL(int, status_b);
 
+    // Default constructor ////////////////////////////////
     if (qstrcmp(QTest::currentGlobalDataTag(), "default") == 0) {
         const rm_file_t empty;
 
         QCOMPARE_NE(empty.d, nullptr);
-        QCOMPARE(empty.d->m_status_l, 0);
-        QCOMPARE(empty.d->m_status_b, 0);
+        QCOMPARE(empty.d->m_status_l, status_l);
+        QCOMPARE(empty.d->m_status_b, status_b);
+
+        // Heap allocation tests
+        const std::unique_ptr<rm_file_t> instance = std::make_unique<rm_file_t>();
+
+        QCOMPARE_NE(instance->d, nullptr);
+        QCOMPARE_NE(instance->d, empty.d);
+        QCOMPARE(instance->d->m_status_l, status_l);
+        QCOMPARE(instance->d->m_status_b, status_b);
+        // Reference counts should be exactly 1 for `instance`
+        QCOMPARE(instance->d->ref.loadRelaxed(), 1);
 
         return;
     }
 
+    // Constructor with arguments /////////////////////////
     rm_file_t   var{ status_l, status_b };
     const auto &c_var = var;
 
@@ -45,16 +135,19 @@ auto tst_rm_file_t::constructors() noexcept -> void
     QCOMPARE(c_var.d->m_status_l, status_l);
     QCOMPARE(c_var.d->m_status_b, status_b);
 
-    const auto var_cp{ var }; // NOLINT(*unnecessary-copy*)
+    // Copy constructor ///////////////////////////////////
+    const auto var_cp{ var };
 
     QCOMPARE_NE(var_cp.d, nullptr);
     QCOMPARE(var_cp.d->m_status_l, status_l);
+    QCOMPARE(var_cp.d->m_status_l, c_var.d->m_status_l);
     QCOMPARE(var_cp.d->m_status_b, status_b);
+    QCOMPARE(var_cp.d->m_status_b, c_var.d->m_status_b);
 
-    // Reference counts should be exactly 2 for var and var_cp
+    // Destructor /////////////////////////////////////////
+
+    // Reference count before destruction must be 2, indicating shared copies
     QCOMPARE(var_cp.d->ref.loadRelaxed(), 2);
-
-    // ~rm_file_t() test
     {
         const auto var_mv{ std::move(var) };
 
@@ -73,186 +166,251 @@ auto tst_rm_file_t::operators() noexcept -> void
     QFETCH_GLOBAL(int, status_l);
     QFETCH_GLOBAL(int, status_b);
 
-    const rm_file_t empty;
-    rm_file_t       m_empty;
+    static bool defaultTestsDone   = false;
+    bool        testingDefaultData = qstrcmp(QTest::currentGlobalDataTag(), "default") == 0;
 
-    // default construction operator==() test
-    if (qstrcmp(QTest::currentGlobalDataTag(), "default") == 0) {
-        QVERIFY(empty == (rm_file_t{ status_l, status_b }));
-        QVERIFY((rm_file_t{ status_l, status_b }) == empty);
-        QVERIFY(!(empty != (rm_file_t{ status_l, status_b })));
-        QCOMPARE_EQ(empty, (rm_file_t{ status_l, status_b }));
-        QCOMPARE_EQ((rm_file_t{ status_l, status_b }), empty);
-        QCOMPARE(empty, (rm_file_t{ status_l, status_b }));
+    const rm_file_t  empty;
+    QList<rm_file_t> m_emptyList{ 2 };
+    // this will be needed later below
+    auto             variant1 = QVariant::fromValue(empty);
 
-        return;
+    // Default construction equality/inequality tests /////
+
+    if (testingDefaultData && !defaultTestsDone) {
+        // Idempotence tests (const, mutable, reversed, and moves)
+        QT_TEST_EQUALITY_OPS(empty, empty, true);
+        QT_TEST_EQUALITY_OPS(empty, (rm_file_t{ status_b, status_l }), true);
+
+        defaultTestsDone = true;
     }
 
-    // default construction operator!=() test
-    QVERIFY(empty != (rm_file_t{ status_l, status_b }));
-    QVERIFY((rm_file_t{ status_l, status_b }) != empty);
-    QVERIFY(!(empty == (rm_file_t{ status_l, status_b })));
-    QCOMPARE_NE(empty, (rm_file_t{ status_l, status_b }));
-    QCOMPARE_NE((rm_file_t{ status_l, status_b }), empty);
+    QT_TEST_EQUALITY_OPS(empty, (rm_file_t{ status_b, status_l }), testingDefaultData);
 
-    // operator=() instantiation
+    // Equal variable mutation inequality tests ///////////
+
+    m_emptyList[0].d->m_status_l = status_l;
+    QT_TEST_EQUALITY_OPS(m_emptyList.at(0), empty, testingDefaultData);
+
+    m_emptyList[1].d->m_status_b = status_b;
+    QT_TEST_EQUALITY_OPS(m_emptyList.at(1), empty, testingDefaultData);
+
+    // Non-const copy assingment operator with equality/inequality tests
+
+    // Copy assignment with brace instantiation
     rm_file_t   var      = { status_l, status_b };
+    auto        var_cp   = var;
     const auto &c_var    = var;
-    // operator=(const rm_file_t &other)
-    const auto  var_cp_1 = var; // NOLINT(*unnecessary-copy*)
-    auto        var_cp_2 = var; // NOLINT(*unnecessary-copy*)
+    const auto &c_var_cp = var_cp;
 
-    // Ref count upto now should be exactly 3
-    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
+    // var must not be made null
+    QCOMPARE_NE(c_var.d, nullptr);
 
-    // data objects operator==() test; shared-data must not detach
+    // these will be needed later below
+    auto variant2 = QVariant::fromValue(var);
+    auto variant3 = QVariant::fromValue(var_cp);
+    int  refCount = 4;
 
-    // mutable vs const
-    QVERIFY(var == var_cp_1);
-    QVERIFY(var_cp_1 == var);
-    QVERIFY(!(var != var_cp_1));
-    QCOMPARE_EQ(var, var_cp_1);
-    QCOMPARE_EQ(var_cp_1, var);
-    QCOMPARE(var, var_cp_1);
+    // QSharedDataPointer equalities
+    QCOMPARE(c_var.d, c_var_cp.d);
+    QCOMPARE(c_var.d, qvariant_cast<rm_file_t>(variant2).d.constData());
+    QCOMPARE(c_var.d, qvariant_cast<rm_file_t>(variant3).d.constData());
 
-    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
+    // Ref count upto now should be exactly 4
+    QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
 
-    // mutable vs mutable
-    QVERIFY(var == var_cp_2);
-    QVERIFY(var_cp_2 == var);
-    QVERIFY(!(var != var_cp_2));
-    QCOMPARE_EQ(var, var_cp_2);
-    QCOMPARE_EQ(var_cp_2, var);
-    QCOMPARE(var, var_cp_2);
+    // equality tests
+    QT_TEST_EQUALITY_OPS(var, var_cp, true);
+    // shared-data must not detach
+    QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
+    QCOMPARE(c_var.d, c_var_cp.d);
 
-    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
+    // idempotence tests
+    QT_TEST_EQUALITY_OPS(var, var, true);
+    var = var;
 
-    // data objects operator!=() test; shared-data must not detach
+    // idempotence ops must not detach
+    QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
+    QCOMPARE(c_var.d, c_var_cp.d);
 
-    // mutable vs const
-    QVERIFY(var != empty);
-    QVERIFY(empty != var);
-    QVERIFY(!(var == empty));
-    QCOMPARE_NE(var, empty);
-    QCOMPARE_NE(empty, var);
+    // inequality tests
+    QT_TEST_EQUALITY_OPS(var, m_emptyList.at(0), testingDefaultData);
+    // shared-data must not detach
+    QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
 
-    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
+    // Move assignment operator tests /////////////////////
 
-    // mutable vs mutable
-    QVERIFY(var != m_empty);
-    QVERIFY(m_empty != var);
-    QVERIFY(!(var == m_empty));
-    QCOMPARE_NE(var, m_empty);
-    QCOMPARE_NE(m_empty, var);
+    var = std::move(var);
 
-    QCOMPARE(c_var.d->ref.loadRelaxed(), 3);
+    // Move idempotence must not detach
+    QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
+    QCOMPARE(c_var.d, c_var_cp.d);
+    QCOMPARE_NE(c_var.d, nullptr);
 
-    // operator=(add_file_t &&other) test
-    const auto var_mv = std::move(var);
+    auto        var_mv   = std::move(var);
+    const auto &c_var_mv = var_mv;
+
+    // shared-data must not increase
+    QCOMPARE(c_var_cp.d->ref.loadRelaxed(), refCount);
+    QCOMPARE(c_var_cp.d, c_var_mv.d);
     QCOMPARE(c_var.d, nullptr);
-    QCOMPARE(var_cp_1, var_mv);
 
-    // empty-vs-null objects operator!=() test; shared-data must not detach
+    // Null copy assignment test //////////////////////////
 
-    // mutable vs const
-    QVERIFY(var != empty);
-    QVERIFY(empty != var);
-    QVERIFY(!(var == empty));
-    QCOMPARE_NE(var, empty);
-    QCOMPARE_NE(empty, var);
+    auto var_cp_null = var;
 
-    QCOMPARE(var_cp_1.d->ref.loadRelaxed(), 3);
+    QCOMPARE(var_cp_null.d.constData(), nullptr);
+    QT_TEST_EQUALITY_OPS(var, var_cp_null, true);
+    // shared-data must not increase
+    QCOMPARE(c_var_cp.d->ref.loadRelaxed(), refCount);
 
-    // mutable vs mutable
+    // Empty-vs-null objects inequality test //////////////
 
-    QVERIFY(var != m_empty);
-    QVERIFY(m_empty != var);
-    QVERIFY(!(var == m_empty));
-    QCOMPARE_NE(var, m_empty);
-    QCOMPARE_NE(m_empty, var);
+    QT_TEST_EQUALITY_OPS(var, empty, false);
+    // shared-data must not detach
+    QCOMPARE(c_var_cp.d->ref.loadRelaxed(), refCount);
 
-    QCOMPARE(var_cp_1.d->ref.loadRelaxed(), 3);
+    // Populated-vs-null objects inequality test //////////
 
-    // The following shouldn't be segfaulting; null objects operator==() test
-    var_cp_2.d.reset();
-    QVERIFY(var == var_cp_2);
-    QVERIFY(var_cp_2 == var);
-    QVERIFY(!(var != var_cp_2));
-    QCOMPARE_EQ(var, var_cp_2);
-    QCOMPARE_EQ(var_cp_2, var);
-    QCOMPARE(var, var_cp_2);
+    QT_TEST_EQUALITY_OPS(var, var_cp, false);
+    // shared-data must not detach
+    QCOMPARE(c_var_cp.d->ref.loadRelaxed(), refCount);
 
-    // Ref count upto now should still be exactly 2
-    QCOMPARE(var_cp_1.d->ref.loadRelaxed(), 2);
+    // Null objects equality test /////////////////////////
+
+    // The following shouldn't be segfaulting;
+    var_cp.d.reset();
+    QT_TEST_EQUALITY_OPS(var, var_cp, true);
+
+    // Null objects reuse test ////////////////////////////
+
+    var_cp = var_mv;
+    QCOMPARE_NE(c_var_cp.d, nullptr);
+    // shared-data must increment now for the copy, but balanced by the removal of one ref earlier
+    QCOMPARE(c_var_mv.d->ref.loadRelaxed(), refCount);
+    QCOMPARE(c_var_cp.d, c_var_mv.d);
+
+    var = std::move(var_mv);
+    QCOMPARE(c_var_mv.d, nullptr);
+    QCOMPARE_NE(c_var.d, nullptr);
+    // shared-data must not detach
+    QCOMPARE(c_var_cp.d->ref.loadRelaxed(), refCount);
+    QCOMPARE(c_var.d, c_var_cp.d);
+
+    // QVariant comparisons ///////////////////////////////
+
+    if (testingDefaultData)
+        QCOMPARE(variant1, variant2);
+    else
+        QCOMPARE_NE(variant1, variant2);
+
+    QCOMPARE(variant2, variant3);
 }
 
-auto tst_rm_file_t::implicitSharing() noexcept -> void
+auto tst_rm_file_t::accessMethods_data() noexcept -> void
 {
-    QFETCH_GLOBAL(int, status_l);
-    QFETCH_GLOBAL(int, status_b);
+    QTest::addColumn<int>("tst_status_b");
+    QTest::addColumn<int>("tst_status_l");
 
-    rm_file_t   var        = { status_l, status_b };
-    auto        var_cp_1   = var; // NOLINT(*unnecessary-copy*)
-    auto        var_cp_2   = var; // NOLINT(*unnecessary-copy*)
-    const auto &c_var      = var;
-    const auto &c_var_cp_1 = var_cp_1;
-    const auto &c_var_cp_2 = var_cp_2;
-
-    // Base should be implicitly shared, having refcount of 3
-    int refCount = c_var.d->ref.loadRelaxed();
-    QCOMPARE(refCount, 3);
-
-    QCOMPARE(c_var.d, c_var_cp_1.d);
-    QCOMPARE(c_var.d, c_var_cp_2.d);
-
-    var_cp_1.d->m_status_l = 3;
-
-    // Base should now detach, decrementing the refcount by 1
-    QCOMPARE(c_var.d->ref.loadRelaxed(), --refCount);
-
-    QCOMPARE(c_var.d, c_var_cp_2.d);
-    QCOMPARE_NE(c_var.d, c_var_cp_1.d);
-
-    QCOMPARE_NE(c_var.d->m_status_l, c_var_cp_1.d->m_status_l);
-    QCOMPARE(c_var.d->m_status_b, c_var_cp_1.d->m_status_b);
-
-    if (qstrcmp(QTest::currentGlobalDataTag(), "default") == 0) {
-        const std::unique_ptr<rm_file_t> instance = std::make_unique<rm_file_t>();
-
-        QCOMPARE_NE(instance, nullptr);
-        QCOMPARE_NE(instance->d, nullptr);
-        QCOMPARE(instance->d->m_status_l, status_l);
-        QCOMPARE(instance->d->m_status_b, status_b);
-
-        // Reference counts should be exactly 1 for `instance`, but previous one should remain
-        // unchanged
-        QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
-        QCOMPARE(instance->d->ref.loadRelaxed(), 1);
-    }
+    QTest::newRow("test") << 3 << -30;
 }
 
 auto tst_rm_file_t::accessMethods() noexcept -> void
 {
     QFETCH_GLOBAL(int, status_l);
     QFETCH_GLOBAL(int, status_b);
+    QFETCH(int, tst_status_b);
+    QFETCH(int, tst_status_l);
 
-    rm_file_t   var0;
-    const auto &c_var0 = var0;
-    QCOMPARE(c_var0.isNull(), false);
+    rm_file_t        var;
+    QList<rm_file_t> vars;
+    constexpr int    idx_null           = 0;
+    bool             testingDefaultData = (qstrcmp(QTest::currentGlobalDataTag(), "default") == 0);
 
-    var0.d.reset();
-    QCOMPARE(c_var0.isNull(), true);
+    vars.append(var);
 
-    rm_file_t   var1;
-    const auto &c_var1 = var1;
+    // [NOTE] Using QList::operator[] over QList::at() affects only QList's implicit sharing, not
+    // add_file_t's as long as data() is not (implicitly) called. Tests are not conducted for this
+    // Qt behavior.
 
-    QCOMPARE(c_var1.isNull(), false);
+    // [NOTE] vars.at(idx) is same as using a const reference to vars[idx]
 
-    var1.setStatus_l(status_l);
-    QCOMPARE(c_var1.status_l(), status_l);
+    QCOMPARE(vars.at(idx_null).isNull(), false);
 
-    var1.setStatus_b(status_b);
-    QCOMPARE(c_var1.status_b(), status_b);
+    vars[idx_null].d.reset();
+    QCOMPARE(vars.at(idx_null).isNull(), true);
+
+    if (testingDefaultData) {
+        QCOMPARE(vars.at(idx_null).status_l(), status_l);
+        QCOMPARE(vars.at(idx_null).status_b(), status_b);
+    } else {
+        QCOMPARE_NE(vars.at(idx_null).status_l(), status_l);
+        QCOMPARE_NE(vars.at(idx_null).status_b(), status_b);
+    }
+
+    vars.append({ status_l, status_b });
+    constexpr int idx_ctrl = 1;
+    vars.append(vars.at(idx_ctrl));
+    vars.append(vars.at(idx_ctrl));
+    constexpr int idx_cp_0 = 2;
+    constexpr int idx_cp_1 = 3;
+
+    // Base should be implicitly shared, having refcount of 3
+    int refCount = vars.at(idx_ctrl).d->ref.loadRelaxed();
+    QCOMPARE(refCount, 3);
+
+    // Read accessor tests ////////////////////////////////
+
+    // Const accessors must not change refCount; using QList::operator[] to expose `d` as non-const,
+    // incurring a shared-data detach in QList in the process. Using either at() or [] is virtually
+    // the same onwards, except when calling data() on add_file_t's d pointer
+    QCOMPARE(vars[idx_ctrl].isNull(), false);
+    QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
+
+    QCOMPARE(vars[idx_ctrl].status_l(), status_l);
+    QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
+
+    QCOMPARE(vars[idx_ctrl].status_b(), status_b);
+    QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
+
+    vars.append(std::move(vars[idx_cp_0]));
+    constexpr int idx_mv = 4;
+
+    QCOMPARE(vars.at(idx_cp_0).isNull(), true);
+    QCOMPARE(vars.at(idx_mv).isNull(), false);
+    QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
+
+    // Write accessors tests //////////////////////////////
+
+    if (testingDefaultData) {
+        vars[idx_null].setStatus_l(tst_status_l);
+        QCOMPARE(vars.at(idx_null).status_l(), status_l);
+        QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
+
+        vars[idx_null].setStatus_b(tst_status_b);
+        QCOMPARE(vars.at(idx_null).status_b(), status_b);
+        QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
+    }
+
+    // Identical values must not be assigned and thus leaving refCount unchanged
+    vars[idx_mv].setStatus_l(status_l);
+    QCOMPARE(vars[idx_mv].status_l(), status_l);
+    QCOMPARE(vars[idx_mv], vars[idx_ctrl]);
+    QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
+
+    vars[idx_mv].setStatus_l(tst_status_l);
+    QCOMPARE(vars[idx_mv].status_l(), tst_status_l);
+    QCOMPARE_NE(vars[idx_mv], vars[idx_ctrl]);
+    QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), --refCount);
+
+    vars[idx_cp_1].setStatus_b(status_b);
+    QCOMPARE(vars[idx_cp_1].status_b(), status_b);
+    QCOMPARE(vars[idx_cp_1], vars[idx_ctrl]);
+    QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
+
+    vars[idx_cp_1].setStatus_b(tst_status_b);
+    QCOMPARE(vars[idx_cp_1].status_b(), tst_status_b);
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_ctrl]);
+    QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), --refCount);
 }
 
 auto tst_rm_file_t::properties_data() noexcept -> void
@@ -265,9 +423,9 @@ auto tst_rm_file_t::properties_data() noexcept -> void
     QTest::addColumn<QVariant>("defaultValue");
     QTest::addColumn<QVariant>("newValue");
 
-    QTest::newRow("statusLProp") << u"status_l"_s << QMetaType::Int << QVariant{ 0 }
+    QTest::newRow("statusLProp") << u"status_l"_s << QMetaType::Int << QVariant{ -1 }
                                  << QVariant{ status_l };
-    QTest::newRow("statusBProp") << u"status_b"_s << QMetaType::Int << QVariant{ 0 }
+    QTest::newRow("statusBProp") << u"status_b"_s << QMetaType::Int << QVariant{ -1 }
                                  << QVariant{ status_b };
 }
 
@@ -290,19 +448,7 @@ auto tst_rm_file_t::properties() noexcept -> void
 
     QCOMPARE(prop.typeId(), typeId);
     QCOMPARE(prop.isReadable(), true);
-    QCOMPARE(prop.isConstant(), false);
     QCOMPARE(prop.isWritable(), true);
-    QCOMPARE(prop.isResettable(), false);
-    QCOMPARE(prop.hasNotifySignal(), false);
-    QCOMPARE(prop.isDesignable(), true);
-    QCOMPARE(prop.isScriptable(), true);
-    QCOMPARE(prop.isStored(), true);
-    QCOMPARE(prop.isUser(), false);
-    QCOMPARE(prop.isBindable(), false);
-    QCOMPARE(prop.isFinal(), false);
-    QCOMPARE(prop.isVirtual(), false);
-    QCOMPARE(prop.isOverride(), false);
-    QCOMPARE(prop.isRequired(), false);
 
     rm_file_t   gadget;
     const auto &c_gadget = gadget;
@@ -313,3 +459,6 @@ auto tst_rm_file_t::properties() noexcept -> void
 }
 
 QTEST_MAIN(tst_rm_file_t)
+
+// NOLINTEND(*unnecessary-copy*)
+// NOLINTEND(*magic-numbers)

@@ -17,10 +17,8 @@ public:
 public slots:
     static auto applicationAvailable() -> void
     {
-        qmlRegisterType<add_file_t>("Lotconn.FileMan", FM_VERSION_MAJOR, FM_VERSION_MINOR,
-                                    "add_file_t");
-        qmlRegisterType<rm_file_t>("Lotconn.FileMan", FM_VERSION_MAJOR, FM_VERSION_MINOR,
-                                   "rm_file_t");
+        qmlRegisterTypesAndRevisions<add_file_t>("Lotconn.FileMan", FM_VERSION_MAJOR);
+        qmlRegisterTypesAndRevisions<rm_file_t>("Lotconn.FileMan", FM_VERSION_MAJOR);
     }
 
     static auto qmlEngineAvailable(QQmlEngine *engine) -> void

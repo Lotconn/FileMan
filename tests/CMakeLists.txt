@@ -1,4 +1,5 @@
-find_package(Qt6 REQUIRED COMPONENTS Qml QuickTest Test)
+set(QT_NO_PRIVATE_MODULE_WARNING ON)
+find_package(Qt6 REQUIRED COMPONENTS Qml QuickTest Test TestPrivate)
 
 add_definitions(-DQUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qmlUnitTests/")
 set(CMAKE_FOLDER "tests/")
@@ -11,19 +12,15 @@ set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/)
 macro(package_add_test TESTNAME)
   # create an executable in which the tests will be stored
   qt_add_executable(${TESTNAME} ${ARGN})
-
+  qt_generate_deploy_app_script(TARGET ${TESTNAME} OUTPUT_SCRIPT deploy_script
+                                NO_UNSUPPORTED_PLATFORM_ERROR)
   set_target_properties(${TESTNAME} PROPERTIES WIN32_EXECUTABLE TRUE MACOSX_BUNDLE TRUE)
-
   target_include_directories(${TESTNAME}
                              PUBLIC
                                $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
                                $<INSTALL_INTERFACE:include>)
-  target_link_libraries(${TESTNAME} PRIVATE Qt::Core Qt::Test Lotconn::FileMan)
-
+  target_link_libraries(${TESTNAME} PRIVATE Qt::Core Qt::Test Qt::TestPrivate Lotconn::FileMan)
   add_test(NAME ${TESTNAME} COMMAND ${CMAKE_COMMAND} -E env $<TARGET_FILE:${TESTNAME}>)
-
-  qt_generate_deploy_app_script(TARGET ${TESTNAME} OUTPUT_SCRIPT deploy_script
-                                NO_UNSUPPORTED_PLATFORM_ERROR)
 
   install(TARGETS ${TESTNAME}
           BUNDLE DESTINATION .
@@ -34,20 +31,17 @@ endmacro()
 
 macro(qml_add_module_test TESTNAME SOURCES)
   string(REGEX REPLACE "^.*-" "" uri_name ${TESTNAME})
-
   qt_add_executable(${TESTNAME} ${SOURCES})
   qt_add_qml_module(${TESTNAME} URI ${uri_name} DEPENDENCIES Lotconn.FileMan)
-
   target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest)
-  get_target_property(fm_plugin_type Lotconn::FileMan TYPE)
 
+  get_target_property(fm_plugin_type Lotconn::FileMan TYPE)
   if(fm_plugin_type STREQUAL "STATIC_LIBRARY")
     target_compile_definitions(${TESTNAME} PRIVATE FM_STATICPLUGIN)
     target_link_libraries(${TESTNAME} PRIVATE Lotconn::FileManplugin)
   else()
     target_link_libraries(${TESTNAME} PRIVATE Lotconn::FileMan)
   endif()
-
   unset(fm_plugin_type)
 
   add_test(

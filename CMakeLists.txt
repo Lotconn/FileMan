@@ -92,7 +92,7 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
   endif()
 
   if(CMAKE_BUILD_TYPE MATCHES "^(Debug|RelWithDebInfo)$")
-    list(APPEND compile_flags -g3 -grecord-gcc-switches -O1)
+    list(APPEND compile_flags -grecord-gcc-switches)
   else()
     # ELF-specific linker hardening
     list(APPEND linker_flags LINKER:-z,relro,-z,now LINKER:--as-needed

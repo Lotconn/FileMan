@@ -35,6 +35,8 @@ messages for detailed descriptions.
   instances shared the same underlying data
 - `noexcept` specifiers from `add_file_t::isNull()` and `rm_file_t::isNull()` were dropped
 - `rm_file_t::status_h()` renamed to `status_b()`
+- Default constructed values of `add_file_t::status()`, `rm_file_t::status_b()` and
+  `rm_file_t::status_l()` are now -1.
 
 ### New
 

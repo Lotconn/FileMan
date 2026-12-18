@@ -56,19 +56,19 @@ auto add_file_t::status() const -> int
 
 auto add_file_t::setId(const QString &id) -> void
 {
-    if (!this->isNull())
+    if (!this->isNull() && this->d.constData()->m_id != id)
         this->d->m_id = id;
 }
 
 auto add_file_t::setLocation(const QUrl &location) -> void
 {
-    if (!this->isNull())
+    if (!this->isNull() && this->d.constData()->m_location != location)
         this->d->m_location = location;
 }
 
 auto add_file_t::setStatus(int status) -> void
 {
-    if (!this->isNull())
+    if (!this->isNull() && this->d.constData()->m_status != status)
         this->d->m_status = status;
 }
 
@@ -110,13 +110,13 @@ auto rm_file_t::isNull() const -> bool
 
 auto rm_file_t::setStatus_b(int status_b) -> void
 {
-    if (!this->isNull())
+    if (!this->isNull() && this->d.constData()->m_status_b != status_b)
         this->d->m_status_b = status_b;
 }
 
 auto rm_file_t::setStatus_l(int status_l) -> void
 {
-    if (!this->isNull())
+    if (!this->isNull() && this->d.constData()->m_status_l != status_l)
         this->d->m_status_l = status_l;
 }
 

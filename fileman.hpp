@@ -18,7 +18,7 @@ class FM_EXPORT add_file_t
 {
     Q_GADGET
     QML_VALUE_TYPE(add_file_t)
-    QML_CONSTRUCTIBLE_VALUE
+    QML_STRUCTURED_VALUE
 
     Q_PROPERTY(int status READ status WRITE setStatus)
     Q_PROPERTY(QUrl location READ location WRITE setLocation)
@@ -59,7 +59,7 @@ class FM_EXPORT rm_file_t
 {
     Q_GADGET
     QML_VALUE_TYPE(rm_file_t)
-    QML_CONSTRUCTIBLE_VALUE
+    QML_STRUCTURED_VALUE
 
     Q_PROPERTY(int status_l READ status_l WRITE setStatus_l)
     Q_PROPERTY(int status_b READ status_b WRITE setStatus_b)

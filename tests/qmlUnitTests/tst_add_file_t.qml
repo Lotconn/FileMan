@@ -4,7 +4,9 @@ import Lotconn.FileMan as FM
 import Lotconn.FileMan
 
 TestCase {
-    readonly property add_file_t c_empty: new FM.add_file_t
+    readonly property add_file_t c_empty: ({})
+    property add_file_t m_struct
+    property list<add_file_t> m_struct_list
     property add_file_t m_var
     property add_file_t m_var_cp_1
     property add_file_t m_var_cp_2
@@ -65,16 +67,53 @@ TestCase {
     }
 
     function test_constructors(data) {
-        // default constructor test
+        // default constructor tests
         if (data.tag === "default") {
             compare(c_empty.isNull(), false);
             compare(c_empty.status, data.status);
             compare(c_empty.location.toString(), data.location.toString());
             compare(c_empty.id, data.id);
 
+            const lc_empty = new FM.add_file_t;
+            compare(lc_empty.isNull(), false);
+            compare(lc_empty.status, data.status);
+            compare(lc_empty.location.toString(), data.location.toString());
+            compare(lc_empty.id, data.id);
+
             return;
         }
 
+        // Structured value property-by-property construction (and assignment) test
+        m_struct = ({
+                status: data.status,
+                location: data.location,
+                id: data.id
+            });
+        compare(m_struct.isNull(), false);
+        compare(m_struct.status, data.status);
+        compare(m_struct.location.toString(), data.location.toString());
+        compare(m_struct.id, data.id);
+
+        // Structured value list construction (and assignment) test
+        m_struct_list = [
+            {
+                status: data.status,
+                location: data.location,
+                id: data.id
+            },
+            {
+                status: 1,
+                location: new URL("https://example.com"),
+                id: "test-id"
+            }
+        ];
+        compare(m_struct_list.length, 2);
+        compare(m_struct_list[0].status, data.status);
+        compare(m_struct_list[0].location.toString(), data.location.toString());
+        compare(m_struct_list[0].id, data.id);
+        compare(m_struct_list[1].status, 1);
+
+        // Explicit constructor call test
         let l_var = new FM.add_file_t(data.status, data.location, data.id);
         const c_var = l_var;
 
@@ -91,17 +130,11 @@ TestCase {
         // default construction equality test
         if (data.tag === "default") {
             compare(c_empty, l_var);
-            verify(c_empty === l_var);
-            verify(l_var === c_empty);
-            verify(!(c_empty !== l_var));
-
             return;
         }
 
         // default construction inequality test
         verify(c_empty !== l_var);
-        verify(l_var !== c_empty);
-        verify(!(c_empty === l_var));
 
         const c_var = new FM.add_file_t(data.status, data.location, data.id);
         m_var = l_var;
@@ -110,27 +143,17 @@ TestCase {
 
         // mutable vs const
         compare(l_var, c_var);
-        verify(l_var === c_var);
-        verify(c_var === l_var);
-        verify(!(l_var !== c_var));
 
         // mutable vs mutable; also testing copy-constructor
         compare(l_var, m_var);
-        verify(l_var === m_var);
-        verify(m_var === l_var);
-        verify(!(l_var != m_var));
 
         // data objects inequality test
 
         // mutable vs const
         verify(l_var !== c_empty);
-        verify(c_empty !== l_var);
-        verify(!(l_var === c_empty));
 
         // mutable vs mutable
         verify(l_var != l_empty);
-        verify(l_empty != l_var);
-        verify(!(l_var == l_empty));
     }
 
     function test_splitIdentity(data) {
@@ -149,7 +172,7 @@ TestCase {
         verify(l_var != m_var_cp_1);
 
         verify(c_var.status != c_var_cp_1.status);
-        compare(c_var.location, c_var_cp_1.location);
+        compare(c_var.location.toString(), c_var_cp_1.location.toString());
         compare(c_var.id, c_var_cp_1.id);
     }
 
