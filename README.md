@@ -1,11 +1,12 @@
 # FileMan
 
-Smart, Secure & Simple file manager library for Qt/QML apps written in Qt6/C++
+A smart, secure, simple & lightweight content-addressed application asset storage library, written
+in Qt6/C++
 
 ---
 
-FileMan provides simple APIs and a robust backend for managing the data store for Qt/QML
-applications.
+FileMan provides simple APIs and a robust backend for managing the content-addressed data store for
+Qt applications, offering file deduplication, integrity validations, and categorized storage.
 
 **Note:** FileMan is a singleton, moderately hardened, async-safe & thread-safe.
 

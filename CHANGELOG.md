@@ -146,10 +146,12 @@ messages for detailed descriptions.
   build target
 - Private class files `fileman_p.hpp` & `fileman_p.cpp` moved to `private/` directory in tree
 - `internal-helpers.hpp` and the associated `.cpp` were removed which serves no purpose anymore
+- `add_file_t` and `rm_file_t` definitions were moved to their own separate cpp files
 - Cmake-template `libFileMan.map.in` containing the exported symbols list, version tags and version
   maps was added. This is used for appropriate symbol versioning during linking `FileMan` library.
   The actual file is generated configure-time in the build directory. Not to be confused with
   link-map files under build directory.
+- Tests now link and compile with the same flags as the library
 - Shell-script `generate_initial_map.sh` was added helping to generate initial maplist for the
   symbols map
 - `#pragma once` in headers was changed to traditional `#ifndef/#define` macros

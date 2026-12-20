@@ -7,7 +7,6 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/bin/)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib/)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/lib/)
-set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/qml/)
 
 macro(package_add_test TESTNAME)
   # create an executable in which the tests will be stored
@@ -15,11 +14,13 @@ macro(package_add_test TESTNAME)
   qt_generate_deploy_app_script(TARGET ${TESTNAME} OUTPUT_SCRIPT deploy_script
                                 NO_UNSUPPORTED_PLATFORM_ERROR)
   set_target_properties(${TESTNAME} PROPERTIES WIN32_EXECUTABLE TRUE MACOSX_BUNDLE TRUE)
+  target_compile_options(${TESTNAME} PRIVATE "${compile_flags}")
   target_include_directories(${TESTNAME}
                              PUBLIC
                                $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
                                $<INSTALL_INTERFACE:include>)
   target_link_libraries(${TESTNAME} PRIVATE Qt::Core Qt::Test Qt::TestPrivate Lotconn::FileMan)
+  target_link_options(${TESTNAME} PRIVATE "${link_flags}")
   add_test(NAME ${TESTNAME} COMMAND ${CMAKE_COMMAND} -E env $<TARGET_FILE:${TESTNAME}>)
 
   install(TARGETS ${TESTNAME}
@@ -38,11 +39,13 @@ macro(qml_add_module_test TESTNAME SOURCES)
   get_target_property(fm_plugin_type Lotconn::FileMan TYPE)
   if(fm_plugin_type STREQUAL "STATIC_LIBRARY")
     target_compile_definitions(${TESTNAME} PRIVATE FM_STATICPLUGIN)
+    target_compile_options(${TESTNAME} PRIVATE "${compile_flags}")
     target_link_libraries(${TESTNAME} PRIVATE Lotconn::FileManplugin)
   else()
     target_link_libraries(${TESTNAME} PRIVATE Lotconn::FileMan)
   endif()
   unset(fm_plugin_type)
+  target_link_options(${TESTNAME} PRIVATE "${link_flags}")
 
   add_test(
     NAME ${TESTNAME}
@@ -51,7 +54,9 @@ endmacro()
 
 macro(qml_add_rootctx_test TESTNAME SOURCES)
   qt_add_executable(${TESTNAME} ${SOURCES})
+  target_compile_options(${TESTNAME} PRIVATE "${compile_flags}")
   target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest Lotconn::FileMan)
+  target_link_options(${TESTNAME} PRIVATE "${link_flags}")
   add_test(
     NAME ${TESTNAME}
     COMMAND ${CMAKE_COMMAND} -E env "QT_QPA_PLATFORM=offscreen" $<TARGET_FILE:${TESTNAME}>)

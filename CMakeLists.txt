@@ -57,6 +57,8 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     PROPERTY STRINGS "Debug" "MinSizeRel" "Release" "RelWithDebInfo")
 endif()
 
+check_ipo_supported(RESULT ipo_supported OUTPUT ipo_check_output)
+
 set(cf_protection_flag -fcf-protection=none)
 set(cf_protection_flag_msvc "")
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64")
@@ -181,12 +183,12 @@ set_target_properties(${PROJECT_NAME}
                         VERSION ${PROJECT_VERSION}
                         SOVERSION ${PROJECT_VERSION_MAJOR})
 # fmt: on
-check_ipo_supported(RESULT result OUTPUT output)
-if(result)
+
+if(ipo_supported)
   set_target_properties(${PROJECT_NAME} ${PROJECT_NAME}plugin
                         PROPERTIES INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
 else()
-  message(STATUS "Not enabling IPO: ${output}")
+  message(STATUS "Not enabling IPO: ${ipo_check_output}")
 endif()
 
 # Use appropriate rpath for Qml modules than the "$ORIGIN:$ORIGIN/../${CMAKE_INSTALL_LIBDIR}",
