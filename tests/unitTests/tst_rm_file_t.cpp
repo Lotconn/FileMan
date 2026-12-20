@@ -408,7 +408,7 @@ auto tst_rm_file_t::accessMethods() noexcept -> void
     vars[idx_mv].setStatus_l(tst_status_l);
     QCOMPARE(vars[idx_mv].status_l(), tst_status_l);
     QCOMPARE_NE(vars[idx_mv], vars[idx_ctrl]);
-    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_1]);
+    QCOMPARE_NE(vars[idx_mv], vars[idx_cp_1]);
     QCOMPARE_NE(vars[idx_mv].status_l(), vars[idx_ctrl].status_l());
     QCOMPARE(vars[idx_mv].status_b(), vars[idx_ctrl].status_b());
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), --refCount);
@@ -422,9 +422,9 @@ auto tst_rm_file_t::accessMethods() noexcept -> void
     vars[idx_cp_1].setStatus_b(tst_status_b);
     QCOMPARE(vars[idx_cp_1].status_b(), tst_status_b);
     QCOMPARE_NE(vars[idx_cp_1], vars[idx_ctrl]);
-    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_1]);
-    QCOMPARE(vars[idx_mv].status_l(), vars[idx_ctrl].status_l());
-    QCOMPARE_NE(vars[idx_mv].status_b(), vars[idx_ctrl].status_b());
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_mv]);
+    QCOMPARE(vars[idx_cp_1].status_l(), vars[idx_ctrl].status_l());
+    QCOMPARE_NE(vars[idx_cp_1].status_b(), vars[idx_ctrl].status_b());
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), --refCount);
 }
 

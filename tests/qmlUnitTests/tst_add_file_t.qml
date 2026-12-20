@@ -113,8 +113,8 @@ TestCase {
         m_list[idx_cp_1].location = tstData.location;
         compare(m_list[idx_cp_1].location.toString(), tstData.location.toString());
         verify(m_list[idx_cp_1] !== m_list[idx_ctrl]);
-        verify(m_list[idx_cp_0] !== m_list[idx_cp_1]);
-        verify(m_list[idx_cp_0] !== m_list[idx_cp_2]);
+        verify(m_list[idx_cp_1] !== m_list[idx_cp_0]);
+        verify(m_list[idx_cp_1] !== m_list[idx_cp_2]);
         verify(m_list[idx_cp_1].status === m_list[idx_ctrl].status);
         verify(m_list[idx_cp_1].location !== m_list[idx_ctrl].location);
         verify(m_list[idx_cp_1].id === m_list[idx_ctrl].id);
@@ -126,8 +126,8 @@ TestCase {
         m_list[idx_cp_2].id = tstData.id;
         compare(m_list[idx_cp_2].id, tstData.id);
         verify(m_list[idx_cp_2] !== m_list[idx_ctrl]);
-        verify(m_list[idx_cp_0] !== m_list[idx_cp_1]);
-        verify(m_list[idx_cp_0] !== m_list[idx_cp_2]);
+        verify(m_list[idx_cp_2] !== m_list[idx_cp_0]);
+        verify(m_list[idx_cp_2] !== m_list[idx_cp_1]);
         verify(m_list[idx_cp_2].status === m_list[idx_ctrl].status);
         verify(m_list[idx_cp_2].location === m_list[idx_ctrl].location);
         verify(m_list[idx_cp_2].id !== m_list[idx_ctrl].id);

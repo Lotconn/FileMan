@@ -111,7 +111,7 @@ TestCase {
         m_list[idx_cp_1].status_b = tstData.status_b;
         compare(m_list[idx_cp_1].status_b, tstData.status_b);
         verify(m_list[idx_cp_1] !== m_list[idx_ctrl]);
-        verify(m_list[idx_cp_0] !== m_list[idx_cp_1]);
+        verify(m_list[idx_cp_1] !== m_list[idx_cp_0]);
         verify(m_list[idx_cp_1].status_l === m_list[idx_ctrl].status_l);
         verify(m_list[idx_cp_1].status_b !== m_list[idx_ctrl].status_b);
     }
