@@ -1,4 +1,5 @@
-#pragma once
+#ifndef FILEMAN_HPP
+#define FILEMAN_HPP
 
 #include <QDir>
 #include <QObject>
@@ -174,3 +175,5 @@ public:
     static auto             toString(Error error) -> QString;
 };
 Q_DECLARE_OPERATORS_FOR_FLAGS(FileMan::Categories)
+
+#endif /* FILEMAN_HPP */

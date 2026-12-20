@@ -152,6 +152,7 @@ messages for detailed descriptions.
   link-map files under build directory.
 - Shell-script `generate_initial_map.sh` was added helping to generate initial maplist for the
   symbols map
+- `#pragma once` in headers was changed to traditional `#ifndef/#define` macros
 - Auto-formatting and linting enabled for almost all file-types used in the project. Relevant
   styling configurations are included in the tree.
 - Some private members and statics were renamed, replaced and ammended

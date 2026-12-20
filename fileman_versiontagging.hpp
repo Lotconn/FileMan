@@ -1,4 +1,5 @@
-#pragma once
+#ifndef FILEMAN_VERSIONTAGGING_HPP
+#define FILEMAN_VERSIONTAGGING_HPP
 
 #include <QtCore/qcompilerdetection.h>
 #include <QtCore/qtypes.h>
@@ -128,3 +129,5 @@ FM_VERSION_TAG(FM_MANGLED_VERSION_TAG, FM_MANGLED_VERSION_TAG_IMPORT);
 #  undef FM_MANGLED_VERSION_TAG_IMPORT
 #  undef FM_VERSION_TAG_SECTION
 #endif
+
+#endif /* FILEMAN_VERSIONTAGGING_HPP */

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef TST_RM_FILE_T_HPP
+#define TST_RM_FILE_T_HPP
 
 #include <QTest>
 
@@ -16,3 +17,5 @@ private slots:
     static auto properties_data() noexcept -> void;
     static auto properties() noexcept -> void;
 };
+
+#endif /* TST_RM_FILE_T_HPP */

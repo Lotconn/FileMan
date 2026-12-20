@@ -1,4 +1,5 @@
-#pragma once
+#ifndef FILEMAN_CONFIG_HPP
+#define FILEMAN_CONFIG_HPP
 
 // clang-format off
 #define FM_VERSION_STR "@PROJECT_VERSION@"
@@ -6,3 +7,5 @@
 #define FM_VERSION_MINOR @PROJECT_VERSION_MINOR@
 #define FM_VERSION_PATCH @PROJECT_VERSION_PATCH@
 // clang-format on
+
+#endif /* FILEMAN_CONFIG_HPP */

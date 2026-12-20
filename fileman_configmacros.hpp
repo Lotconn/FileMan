@@ -1,4 +1,5 @@
-#pragma once
+#ifndef FILEMAN_CONFIGMACROS_HPP
+#define FILEMAN_CONFIGMACROS_HPP
 
 #include <cassert>
 
@@ -38,3 +39,5 @@
 #define FM_REQUIRE_CONFIG(feature)           \
     static_assert(FM_FEATURE_##feature == 1, \
                   "Required feature " #feature " for file " __FILE__ " not available.")
+
+#endif /* FILEMAN_CONFIGMACROS_HPP */
