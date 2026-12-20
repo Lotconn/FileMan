@@ -143,12 +143,14 @@ qt_add_qml_module(${PROJECT_NAME}
                     private/fileman_p.cpp
                     ${CMAKE_CURRENT_BINARY_DIR}/fileman_config.hpp
                     ${fm_version_tagging_files}
+                    add_file_t.cpp
                     addFile.cpp
                     categoryDir.cpp
                     fileName.cpp
                     fromStringToCategory.cpp
                     fromStringToError.cpp
                     refreshStore.cpp
+                    rm_file_t.cpp
                     rmFile.cpp
                     storeDir.cpp
                     toString.cpp

@@ -1,4 +1,4 @@
-#include <fileman_p.hpp>
+#include <private/fileman_p.hpp>
 
 // Static
 auto FileMan::categoryToString(Category category) -> QString
