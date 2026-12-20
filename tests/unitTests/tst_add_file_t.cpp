@@ -179,24 +179,31 @@ auto tst_add_file_t::operators() noexcept -> void
     QFETCH_GLOBAL(QString, id);
 
     static bool defaultTestsDone   = false;
-    bool        testingDefaultData = qstrcmp(QTest::currentGlobalDataTag(), "default") == 0;
+    const bool  testingDefaultData = qstrcmp(QTest::currentGlobalDataTag(), "default") == 0;
 
     const add_file_t  empty;
+    const add_file_t  ctrl{ status, location, id };
     QList<add_file_t> m_emptyList{ 3 };
     // this will be needed later below
     auto              variant1 = QVariant::fromValue(empty);
 
     // Default construction equality/inequality tests /////
 
-    if (testingDefaultData && !defaultTestsDone) {
-        // Idempotence tests (const, mutable, reversed, and moves)
-        QT_TEST_EQUALITY_OPS(empty, empty, true);
-        QT_TEST_EQUALITY_OPS(empty, (add_file_t{ status, location, id }), true);
+    if (testingDefaultData) {
+        if (!defaultTestsDone) {
+            // Idempotence tests (const, mutable, reversed, and moves)
+            QT_TEST_EQUALITY_OPS(empty, empty, true);
+            QT_TEST_EQUALITY_OPS(empty, ctrl, true);
 
-        defaultTestsDone = true;
-    }
+            // Copy assignment with brace instantiation
+            const add_file_t lc_empty = { };
 
-    QT_TEST_EQUALITY_OPS(empty, (add_file_t{ status, location, id }), testingDefaultData);
+            QT_TEST_EQUALITY_OPS(lc_empty, empty, true);
+
+            defaultTestsDone = true;
+        }
+    } else
+        QT_TEST_EQUALITY_OPS(empty, ctrl, false);
 
     // Equal variable mutation inequality tests ///////////
 
@@ -234,6 +241,7 @@ auto tst_add_file_t::operators() noexcept -> void
     QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
 
     // equality tests
+    QT_TEST_EQUALITY_OPS(var, ctrl, true);
     QT_TEST_EQUALITY_OPS(var, var_cp, true);
     // shared-data must not detach
     QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
@@ -242,7 +250,6 @@ auto tst_add_file_t::operators() noexcept -> void
     // idempotence tests
     QT_TEST_EQUALITY_OPS(var, var, true);
     var = var;
-
     // idempotence ops must not detach
     QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
     QCOMPARE(c_var.d, c_var_cp.d);
@@ -342,7 +349,7 @@ auto tst_add_file_t::accessMethods() noexcept -> void
     add_file_t        var;
     QList<add_file_t> vars;
     constexpr int     idx_null           = 0;
-    bool              testingDefaultData = (qstrcmp(QTest::currentGlobalDataTag(), "default") == 0);
+    const bool        testingDefaultData = (qstrcmp(QTest::currentGlobalDataTag(), "default") == 0);
 
     vars.append(var);
 
@@ -429,35 +436,53 @@ auto tst_add_file_t::accessMethods() noexcept -> void
         QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
     }
 
-    // Identical values must not be assigned and thus leaving refCount unchanged
+    // Identical values must not be assigned and thus leaving shared data unchanged
     vars[idx_mv].setStatus(status);
     QCOMPARE(vars[idx_mv].status(), status);
     QCOMPARE(vars[idx_mv], vars[idx_ctrl]);
+    QCOMPARE(vars.at(idx_mv).d, vars.at(idx_ctrl).d);
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
 
     vars[idx_mv].setStatus(tst_status);
     QCOMPARE(vars[idx_mv].status(), tst_status);
     QCOMPARE_NE(vars[idx_mv], vars[idx_ctrl]);
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_1]);
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_2]);
+    QCOMPARE_NE(vars[idx_mv].status(), vars[idx_ctrl].status());
+    QCOMPARE(vars[idx_mv].location(), vars[idx_ctrl].location());
+    QCOMPARE(vars[idx_mv].id(), vars[idx_ctrl].id());
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), --refCount);
 
     vars[idx_cp_1].setLocation(location);
     QCOMPARE(vars[idx_cp_1].location(), location);
     QCOMPARE(vars[idx_cp_1], vars[idx_ctrl]);
+    QCOMPARE(vars.at(idx_cp_1).d, vars.at(idx_ctrl).d);
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
 
     vars[idx_cp_1].setLocation(tst_location);
     QCOMPARE(vars[idx_cp_1].location(), tst_location);
     QCOMPARE_NE(vars[idx_cp_1], vars[idx_ctrl]);
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_1]);
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_2]);
+    QCOMPARE(vars[idx_cp_1].status(), vars[idx_ctrl].status());
+    QCOMPARE_NE(vars[idx_cp_1].location(), vars[idx_ctrl].location());
+    QCOMPARE(vars[idx_cp_1].id(), vars[idx_ctrl].id());
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), --refCount);
 
     vars[idx_cp_2].setId(id);
     QCOMPARE(vars[idx_cp_2].id(), id);
     QCOMPARE(vars[idx_cp_2], vars[idx_ctrl]);
+    QCOMPARE(vars.at(idx_cp_2).d, vars.at(idx_ctrl).d);
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
 
     vars[idx_cp_2].setId(tst_id);
     QCOMPARE(vars[idx_cp_2].id(), tst_id);
     QCOMPARE_NE(vars[idx_cp_2], vars[idx_ctrl]);
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_1]);
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_2]);
+    QCOMPARE(vars[idx_cp_2].status(), vars[idx_ctrl].status());
+    QCOMPARE(vars[idx_cp_2].location(), vars[idx_ctrl].location());
+    QCOMPARE_NE(vars[idx_cp_2].id(), vars[idx_ctrl].id());
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), --refCount);
 }
 

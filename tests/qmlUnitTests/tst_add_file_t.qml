@@ -5,23 +5,24 @@ import Lotconn.FileMan
 
 TestCase {
     readonly property add_file_t c_empty: ({})
-    property add_file_t m_struct
-    property list<add_file_t> m_struct_list
+    property bool defaultTestsDone: false
+    property list<add_file_t> m_list
     property add_file_t m_var
     property add_file_t m_var_cp_1
     property add_file_t m_var_cp_2
 
     function cleanup() {
-        m_var = c_empty;
-        m_var_cp_1 = c_empty;
-        m_var_cp_2 = c_empty;
+        m_list = [];
+        m_var = {};
+        m_var_cp_1 = {};
+        m_var_cp_2 = {};
     }
 
     function init_data() {
         return [
             {
                 tag: "default",
-                status: 0,
+                status: -1,
                 location: "",
                 id: ""
             },
@@ -41,40 +42,103 @@ TestCase {
     }
 
     function test_accessMethods(data) {
-        let l_var = new FM.add_file_t;
-        const c_var = l_var;
+        const idx_empty = 0;
+        const testingDefaultData = (data.tag === "default");
+        const tstData = {
+            tag: "test",
+            status: 3,
+            location: "samba://nowhere.dir/",
+            id: "nowhere share"
+        };
 
-        compare(c_var.isNull(), false);
+        m_list.push(c_empty);
+        compare(m_list[idx_empty].isNull(), false);
 
         // JS URL() objects can't be compared object-to-object, since the comparison is about memory
         // address, not the deep contents. Compare their string representations instead, or expect
         // funny results
 
-        if (data.tag === "default") {
-            compare(c_var.status, data.status);
-            compare(c_var.location.toString(), data.location.toString());
-            compare(c_var.id, data.id);
+        if (testingDefaultData) {
+            compare(m_list[idx_empty].status, data.status);
+            compare(m_list[idx_empty].location.toString(), data.location.toString());
+            compare(m_list[idx_empty].id, data.id);
+        } else {
+            verify(m_list[idx_empty].status !== data.status);
+            verify(m_list[idx_empty].location.toString() !== data.location.toString());
+            verify(m_list[idx_empty].id !== data.id);
         }
 
-        l_var.status = data.status;
-        compare(c_var.status, data.status);
+        m_list.push({
+            status: data.status,
+            location: data.location,
+            id: data.id
+        });
 
-        l_var.location = data.location;
-        compare(c_var.location.toString(), data.location.toString());
+        const idx_ctrl = 1;
 
-        l_var.id = data.id;
-        compare(c_var.id, data.id);
+        m_list.push(m_list[idx_ctrl]);
+        m_list.push(m_list[idx_ctrl]);
+        m_list.push(m_list[idx_ctrl]);
+
+        const idx_cp_0 = 2;
+        const idx_cp_1 = 3;
+        const idx_cp_2 = 4;
+
+        // Read tests /////////////////////////////////////
+
+        compare(m_list[idx_ctrl].isNull(), false);
+        compare(m_list[idx_ctrl].status, data.status);
+        compare(m_list[idx_ctrl].location.toString(), data.location.toString());
+        compare(m_list[idx_ctrl].id, data.id);
+
+        // Write tests ////////////////////////////////////
+
+        m_list[idx_cp_0].status = data.status;
+        compare(m_list[idx_cp_0].status, data.status);
+        compare(m_list[idx_cp_0], m_list[idx_ctrl]);
+
+        m_list[idx_cp_0].status = tstData.status;
+        compare(m_list[idx_cp_0].status, tstData.status);
+        verify(m_list[idx_cp_0] !== m_list[idx_ctrl]);
+        verify(m_list[idx_cp_0] !== m_list[idx_cp_1]);
+        verify(m_list[idx_cp_0] !== m_list[idx_cp_2]);
+        verify(m_list[idx_cp_0].status !== m_list[idx_ctrl].status);
+        verify(m_list[idx_cp_0].location === m_list[idx_ctrl].location);
+        verify(m_list[idx_cp_0].id === m_list[idx_ctrl].id);
+
+        m_list[idx_cp_1].location = data.location;
+        compare(m_list[idx_cp_1].location.toString(), data.location.toString());
+        compare(m_list[idx_cp_1], m_list[idx_ctrl]);
+
+        m_list[idx_cp_1].location = tstData.location;
+        compare(m_list[idx_cp_1].location.toString(), tstData.location.toString());
+        verify(m_list[idx_cp_1] !== m_list[idx_ctrl]);
+        verify(m_list[idx_cp_0] !== m_list[idx_cp_1]);
+        verify(m_list[idx_cp_0] !== m_list[idx_cp_2]);
+        verify(m_list[idx_cp_1].status === m_list[idx_ctrl].status);
+        verify(m_list[idx_cp_1].location !== m_list[idx_ctrl].location);
+        verify(m_list[idx_cp_1].id === m_list[idx_ctrl].id);
+
+        m_list[idx_cp_2].id = data.id;
+        compare(m_list[idx_cp_2].id, data.id);
+        compare(m_list[idx_cp_2], m_list[idx_ctrl]);
+
+        m_list[idx_cp_2].id = tstData.id;
+        compare(m_list[idx_cp_2].id, tstData.id);
+        verify(m_list[idx_cp_2] !== m_list[idx_ctrl]);
+        verify(m_list[idx_cp_0] !== m_list[idx_cp_1]);
+        verify(m_list[idx_cp_0] !== m_list[idx_cp_2]);
+        verify(m_list[idx_cp_2].status === m_list[idx_ctrl].status);
+        verify(m_list[idx_cp_2].location === m_list[idx_ctrl].location);
+        verify(m_list[idx_cp_2].id !== m_list[idx_ctrl].id);
     }
 
     function test_constructors(data) {
-        // default constructor tests
-        if (data.tag === "default") {
-            compare(c_empty.isNull(), false);
-            compare(c_empty.status, data.status);
-            compare(c_empty.location.toString(), data.location.toString());
-            compare(c_empty.id, data.id);
 
+        // Default constructor ////////////////////////////
+        if (data.tag === "default") {
             const lc_empty = new FM.add_file_t;
+
             compare(lc_empty.isNull(), false);
             compare(lc_empty.status, data.status);
             compare(lc_empty.location.toString(), data.location.toString());
@@ -83,37 +147,7 @@ TestCase {
             return;
         }
 
-        // Structured value property-by-property construction (and assignment) test
-        m_struct = ({
-                status: data.status,
-                location: data.location,
-                id: data.id
-            });
-        compare(m_struct.isNull(), false);
-        compare(m_struct.status, data.status);
-        compare(m_struct.location.toString(), data.location.toString());
-        compare(m_struct.id, data.id);
-
-        // Structured value list construction (and assignment) test
-        m_struct_list = [
-            {
-                status: data.status,
-                location: data.location,
-                id: data.id
-            },
-            {
-                status: 1,
-                location: new URL("https://example.com"),
-                id: "test-id"
-            }
-        ];
-        compare(m_struct_list.length, 2);
-        compare(m_struct_list[0].status, data.status);
-        compare(m_struct_list[0].location.toString(), data.location.toString());
-        compare(m_struct_list[0].id, data.id);
-        compare(m_struct_list[1].status, 1);
-
-        // Explicit constructor call test
+        // Constructor with arguments /////////////////////
         let l_var = new FM.add_file_t(data.status, data.location, data.id);
         const c_var = l_var;
 
@@ -124,56 +158,89 @@ TestCase {
     }
 
     function test_operators(data) {
-        let l_empty = new FM.add_file_t;
-        let l_var = new FM.add_file_t(data.status, data.location, data.id);
+        const testingDefaultData = (data.tag === "default");
+        const propCount = 3;
 
-        // default construction equality test
-        if (data.tag === "default") {
-            compare(c_empty, l_var);
-            return;
+        const lc_empty = new FM.add_file_t;
+        const c_ctrl = new FM.add_file_t(data.status, data.location, data.id);
+        let l_emptyList = [];
+
+        for (let i = 0; i < propCount; ++i)
+            l_emptyList.push(new FM.add_file_t);
+
+        // Default construction equality/inequality tests /////
+
+        if (testingDefaultData) {
+            if (!defaultTestsDone) {
+                compare(lc_empty, lc_empty);
+                compare(lc_empty, c_ctrl);
+
+                // Copy assignment with brace instantiation
+                compare(c_empty, lc_empty);
+
+                defaultTestsDone = true;
+            }
+        } else
+            verify(lc_empty !== c_ctrl);
+
+        // Equal variable mutation inequality tests ///////////
+        l_emptyList[0].status = data.status;
+
+        if (testingDefaultData) {
+            compare(l_emptyList[0], lc_empty);
+        } else {
+            verify(l_emptyList[0] !== lc_empty);
+            compare(l_emptyList[0].location.toString(), lc_empty.location.toString());
+            compare(l_emptyList[0].id, lc_empty.id);
         }
 
-        // default construction inequality test
-        verify(c_empty !== l_var);
+        l_emptyList[1].location = data.location;
 
-        const c_var = new FM.add_file_t(data.status, data.location, data.id);
-        m_var = l_var;
+        if (testingDefaultData) {
+            compare(l_emptyList[1], lc_empty);
+        } else {
+            verify(l_emptyList[1] !== lc_empty);
+            compare(l_emptyList[1].status, lc_empty.status);
+            compare(l_emptyList[1].id, lc_empty.id);
+        }
 
-        // data objects equality test
+        l_emptyList[2].id = data.id;
 
-        // mutable vs const
-        compare(l_var, c_var);
+        if (testingDefaultData) {
+            compare(l_emptyList[2], lc_empty);
+        } else {
+            verify(l_emptyList[2] !== lc_empty);
+            compare(l_emptyList[2].status, lc_empty.status);
+            compare(l_emptyList[2].location.toString(), lc_empty.location.toString());
+        }
 
-        // mutable vs mutable; also testing copy-constructor
-        compare(l_var, m_var);
+        // Non-const copy assingment operator with equality/inequality tests
 
-        // data objects inequality test
+        // Copy assignment with brace instantiation
+        m_var = ({
+                status: data.status,
+                location: data.location,
+                id: data.id
+            });
+        m_var_cp_1 = m_var;
 
-        // mutable vs const
-        verify(l_var !== c_empty);
+        const c_var = m_var;
+        const c_var_cp = m_var_cp_1;
 
-        // mutable vs mutable
-        verify(l_var != l_empty);
-    }
+        // m_var must not be made null
+        compare(m_var.isNull(), false);
 
-    function test_splitIdentity(data) {
-        let l_var = new FM.add_file_t(data.status, data.location, data.id);
-        m_var_cp_1 = l_var;
-        m_var_cp_2 = l_var;
-        const c_var = l_var;
-        const c_var_cp_1 = m_var_cp_1;
+        // equality tests
+        compare(m_var, c_ctrl);
+        compare(m_var, m_var_cp_1);
 
-        compare(l_var, m_var_cp_1);
-        compare(l_var, m_var_cp_2);
+        // idempotence tests
+        compare(m_var, m_var);
+        m_var = m_var;
+        compare(m_var, m_var_cp_1);
 
-        m_var_cp_1.status = 3;
-
-        compare(l_var, m_var_cp_2);
-        verify(l_var != m_var_cp_1);
-
-        verify(c_var.status != c_var_cp_1.status);
-        compare(c_var.location.toString(), c_var_cp_1.location.toString());
-        compare(c_var.id, c_var_cp_1.id);
+        // inequality tests
+        (testingDefaultData) ? verify(m_var === l_emptyList[0]) : verify(m_var !== l_emptyList[0]);
     }
 
     name: "tst_add_file_t"

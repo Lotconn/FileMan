@@ -5,6 +5,7 @@
 namespace {
 
 using Qt::StringLiterals::operator""_L1;
+using Qt::StringLiterals::operator""_s;
 
 class Setup : public QObject
 {
@@ -25,8 +26,10 @@ public slots:
     {
         QStringList paths;
 
+        // NOLINTNEXTLINE(clazy-range-loop-detach)
         for (const auto &path : engine->importPathList()) {
-            if (path != "qrc:/qt/qml" && !path.contains("tests/qml") && !path.contains("build")) {
+            if (path != u"qrc:/qt/qml"_s && !path.contains(u"tests/qml"_s)
+                && !path.contains(u"build"_s)) {
                 paths.append(path);
             }
         }

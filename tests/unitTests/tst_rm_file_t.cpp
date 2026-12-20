@@ -167,24 +167,31 @@ auto tst_rm_file_t::operators() noexcept -> void
     QFETCH_GLOBAL(int, status_b);
 
     static bool defaultTestsDone   = false;
-    bool        testingDefaultData = qstrcmp(QTest::currentGlobalDataTag(), "default") == 0;
+    const bool  testingDefaultData = qstrcmp(QTest::currentGlobalDataTag(), "default") == 0;
 
     const rm_file_t  empty;
+    const rm_file_t  ctrl{ status_l, status_b };
     QList<rm_file_t> m_emptyList{ 2 };
     // this will be needed later below
     auto             variant1 = QVariant::fromValue(empty);
 
     // Default construction equality/inequality tests /////
 
-    if (testingDefaultData && !defaultTestsDone) {
-        // Idempotence tests (const, mutable, reversed, and moves)
-        QT_TEST_EQUALITY_OPS(empty, empty, true);
-        QT_TEST_EQUALITY_OPS(empty, (rm_file_t{ status_b, status_l }), true);
+    if (testingDefaultData) {
+        if (!defaultTestsDone) {
+            // Idempotence tests (const, mutable, reversed, and moves)
+            QT_TEST_EQUALITY_OPS(empty, empty, true);
+            QT_TEST_EQUALITY_OPS(empty, ctrl, true);
 
-        defaultTestsDone = true;
-    }
+            // Copy assignment with brace instantiation
+            const rm_file_t lc_empty = { };
 
-    QT_TEST_EQUALITY_OPS(empty, (rm_file_t{ status_b, status_l }), testingDefaultData);
+            QT_TEST_EQUALITY_OPS(lc_empty, empty, true);
+
+            defaultTestsDone = true;
+        }
+    } else
+        QT_TEST_EQUALITY_OPS(empty, ctrl, false);
 
     // Equal variable mutation inequality tests ///////////
 
@@ -219,6 +226,7 @@ auto tst_rm_file_t::operators() noexcept -> void
     QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
 
     // equality tests
+    QT_TEST_EQUALITY_OPS(var, ctrl, true);
     QT_TEST_EQUALITY_OPS(var, var_cp, true);
     // shared-data must not detach
     QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
@@ -227,7 +235,6 @@ auto tst_rm_file_t::operators() noexcept -> void
     // idempotence tests
     QT_TEST_EQUALITY_OPS(var, var, true);
     var = var;
-
     // idempotence ops must not detach
     QCOMPARE(c_var.d->ref.loadRelaxed(), refCount);
     QCOMPARE(c_var.d, c_var_cp.d);
@@ -324,13 +331,13 @@ auto tst_rm_file_t::accessMethods() noexcept -> void
     rm_file_t        var;
     QList<rm_file_t> vars;
     constexpr int    idx_null           = 0;
-    bool             testingDefaultData = (qstrcmp(QTest::currentGlobalDataTag(), "default") == 0);
+    const bool       testingDefaultData = (qstrcmp(QTest::currentGlobalDataTag(), "default") == 0);
 
     vars.append(var);
 
-    // [NOTE] Using QList::operator[] over QList::at() affects only QList's implicit sharing, not
-    // add_file_t's as long as data() is not (implicitly) called. Tests are not conducted for this
-    // Qt behavior.
+    // [NOTE] Using QList::operator[] over QList::at() affects only QList's implicit sharing,
+    // not add_file_t's as long as data() is not (implicitly) called. Tests are not conducted
+    // for this Qt behavior.
 
     // [NOTE] vars.at(idx) is same as using a const reference to vars[idx]
 
@@ -395,21 +402,29 @@ auto tst_rm_file_t::accessMethods() noexcept -> void
     vars[idx_mv].setStatus_l(status_l);
     QCOMPARE(vars[idx_mv].status_l(), status_l);
     QCOMPARE(vars[idx_mv], vars[idx_ctrl]);
+    QCOMPARE(vars.at(idx_mv).d, vars.at(idx_ctrl).d);
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
 
     vars[idx_mv].setStatus_l(tst_status_l);
     QCOMPARE(vars[idx_mv].status_l(), tst_status_l);
     QCOMPARE_NE(vars[idx_mv], vars[idx_ctrl]);
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_1]);
+    QCOMPARE_NE(vars[idx_mv].status_l(), vars[idx_ctrl].status_l());
+    QCOMPARE(vars[idx_mv].status_b(), vars[idx_ctrl].status_b());
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), --refCount);
 
     vars[idx_cp_1].setStatus_b(status_b);
     QCOMPARE(vars[idx_cp_1].status_b(), status_b);
     QCOMPARE(vars[idx_cp_1], vars[idx_ctrl]);
+    QCOMPARE(vars.at(idx_cp_1).d, vars.at(idx_ctrl).d);
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), refCount);
 
     vars[idx_cp_1].setStatus_b(tst_status_b);
     QCOMPARE(vars[idx_cp_1].status_b(), tst_status_b);
     QCOMPARE_NE(vars[idx_cp_1], vars[idx_ctrl]);
+    QCOMPARE_NE(vars[idx_cp_1], vars[idx_cp_1]);
+    QCOMPARE(vars[idx_mv].status_l(), vars[idx_ctrl].status_l());
+    QCOMPARE_NE(vars[idx_mv].status_b(), vars[idx_ctrl].status_b());
     QCOMPARE(vars.at(idx_ctrl).d->ref.loadRelaxed(), --refCount);
 }
 
