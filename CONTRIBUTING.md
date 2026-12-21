@@ -13,29 +13,23 @@ required to.
 
 ```sh
 ./
-├── cmake-configs/              # Split cmake configs
-├── cmake-templates/            # Various cmake template files
+├── bin/                        # Utility scripts and exectuables
+├── cmake/                      # Various cmake configs
 ├── examples/                   # Example applications utilizing FileMan
 ├── images/                     # Container image context folders with builder files
-├── private/
-│   ├── fileman_p.cpp           # FileManPrivate class implementation
-│   └── fileman_p.hpp           # FileManPrivate header
+├── src/
+│   └── corelib/
+│       ├── global/             # FileMan public headers and sources
+│       └── private/            # FileMan private headers and sources
 ├── tests/                      # Project tests
 ├── toolchain-templates/        # Cmake toolchain templates
 ├── .gitlab-ci.yml              # GitLab CI config
 ├── .*                          # Various git, formatting, linting and IDE configs
 ├── CMakeLists.txt              # Main cmake file
-├── FileMan                     # FileMan routing header
-├── fileman.hpp                 # FileMan header
-├── fileman_configmacros.hpp      # Useful macros declarations
-├── fileman_versiontagging.hpp    # Version tagging header
-├── fileman.cpp                 # FileMan class implementation
-├── generate_initial_map.sh     # Initial symbol version-map generator script
-├── *.cpp                       # FileMan public API & header implementations
-├── LICENSE                     # Project license
 ├── CLAUDE.md                   # Agent instructions file
 ├── CHANGELOG.md                # Project changelog
 ├── CONTRIBUTING.md             # Building, contributing and coding guidelines (this file)
+├── LICENSE                     # Project license
 ├── MIGRATING.md                # Migrating guide from old version
 └── README.md                   # Read this first!!!
 ```
@@ -45,9 +39,9 @@ to 4.5. clang with LLVM is the recommended compiler used for the project.
 
 ## Supported Platforms
 
-This project uses CMake as the build-system with Ninja Multi-Config as the preferred generator.
-Every platform and toolchain that [Qt supports](https://doc.qt.io/qt-6.12/supported-platforms.html)
-are also supported here, owing to extensive use of Qt-idiomatic codes. However, FileMan hasn't been
+This project uses CMake as the build-system with Ninja as the preferred generator. Every platform
+and toolchain that [Qt supports](https://doc.qt.io/qt-6.12/supported-platforms.html) are also
+supported here, owing to extensive use of Qt-idiomatic codes. However, FileMan hasn't been
 extensively tested against all platforms and architectures yet. The following are the minimum
 working versions for FileMan to be source compatible and compilable:
 
@@ -211,7 +205,7 @@ actual Qt prefix and put it in `~/.local/share/CMakeTools/cmake-tools-kits.json`
     "name": "Qt-6.12-linux-g++-x86_64_custom",
     "isTrusted": true,
     "preferredGenerator": {
-      "name": "Ninja Multi-Config"
+      "name": "Ninja"
     },
     "cmakeSettings": {
       "CMAKE_CXX_FLAGS_DEBUG_INIT": "-DQT_QML_DEBUG -DQT_DECLARATIVE_DEBUG",
@@ -231,7 +225,7 @@ actual Qt prefix and put it in `~/.local/share/CMakeTools/cmake-tools-kits.json`
 After setting up the environment execute:
 
 ```bash
-cmake -S . -B build/ --fresh -G'Ninja Multi-Config' && cmake --build build/ --parallel --config RelWithDebInfo
+cmake -S . -B build/ --fresh -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build build/ --parallel
 ```
 
 The built libraries can then be installed to the default prefix
@@ -265,7 +259,7 @@ directory to the `examples/` folder, configure and build the binary:
 
 ```bash
 cd examples/
-cmake -S . -B build/ --fresh -G'Ninja Multi-Config' && cmake --build build/ --parallel --config RelWithDebInfo
+cmake -S . -B build/ --fresh -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build build/ --parallel
 ```
 
 The built binary should be available under `build/`. Try executing the binary:
@@ -288,7 +282,7 @@ Testing is still immature in this project. To test FileMan with CTest, add `-DFM
 flag during cmake configure:
 
 ```bash
-cmake -S . -B build/ --fresh -G'Ninja Multi-Config' -DFM_BUILD_TESTS=ON
+cmake -S . -B build/ --fresh -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DFM_BUILD_TESTS=ON
 ```
 
 Or add the flag after a configure:

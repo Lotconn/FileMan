@@ -86,7 +86,7 @@ their directives. Use tools as necessary.
 - Recommended build command:
 
 ```bash
-cmake -B . -S build/ --fresh -G'Ninja Multi-Config' && cmake --build build/ --parallel
+cmake -B . -S build/ --fresh -GNinja && cmake --build build/ --parallel
 ```
 
 ## Linting

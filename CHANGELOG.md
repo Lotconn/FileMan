@@ -93,8 +93,8 @@ messages for detailed descriptions.
 - The private class now makes up the `FileManPrivate` interface library, which is privately linked
   with and exported for the `FileMan` library target as `Lotconn::FileManPrivate`. The header and
   the source is now visible only to the `FileMan` target when building it. Headers are installed at
-  `<prefix>/include/Lotconn/FileMan/M.n.p/fileman_p.hpp` with separate `priv-devel` component
-  excluded from the default all.
+  `<prefix>/include/Lotconn/FileMan/M.n.p/FileMan/private/fileman_p.hpp` with separate `priv-devel`
+  component excluded from the default all.
 - All PIMPL data class types now use the common `FileManPrivateData` class
 - The singleton instance was made thread-safe on assignments and checks, and the memory ordering was
   defined more tightly. The latter assures predictable instance managment even on platforms with
@@ -123,6 +123,7 @@ messages for detailed descriptions.
 
 - Enabling FileMan tests with `FM_BUILD_TESTS=ON` after configuring without now correctly enables
   testing with CTest.
+- Optimization enablement warning when building with Debug config do not show anymore
 - In a rare edge-case where QML engine goes through module refresh cycle (i.e. destroy -> new
   construct), FileMan now doesn't cause a false fatal-abort anymore
 - Referencing `add_file_t` and `rm_file_t` after ownership transfer doesn't crash anymore
@@ -142,6 +143,8 @@ messages for detailed descriptions.
 
 ### Others
 
+- Project files were restructured under nested folders and root CMakeLists file was split into
+  separate top-level and sub-directory list files
 - Link-map files dynamically produced build-time are now available in the build directory for each
   build target
 - Private class files `fileman_p.hpp` & `fileman_p.cpp` moved to `private/` directory in tree

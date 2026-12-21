@@ -6,7 +6,7 @@
 #include <QStandardPaths>
 #include <QStorageInfo>
 
-#include <fileman_p.hpp>
+#include "fileman_p.hpp"
 
 Q_LOGGING_CATEGORY(fileman, "FileMan", QtInfoMsg)
 

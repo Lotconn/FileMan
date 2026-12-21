@@ -1,4 +1,4 @@
-#include <private/fileman_p.hpp>
+#include "private/fileman_p.hpp"
 
 static QAtomicPointer<FileMan> s_singletonInstance; // NOLINT(*avoid-non-const-global-variables)
 

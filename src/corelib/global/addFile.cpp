@@ -1,4 +1,4 @@
-#include <private/fileman_p.hpp>
+#include "private/fileman_p.hpp"
 
 auto FileMan::addFile(const QUrl &fileUrl, bool overwrite, const FileMan::Categories categories)
         -> add_file_t

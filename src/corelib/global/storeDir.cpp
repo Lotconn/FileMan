@@ -1,4 +1,4 @@
-#include <private/fileman_p.hpp>
+#include "private/fileman_p.hpp"
 
 auto FileMan::storeDir() const -> QUrl
 {

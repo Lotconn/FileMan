@@ -1,4 +1,5 @@
-#pragma once
+#ifndef FILEMAN_P_HPP
+#define FILEMAN_P_HPP
 
 #include <QLockFile>
 #include <QLoggingCategory>
@@ -459,3 +460,5 @@ public:
      */
     FM_EXPORT static auto validateFile(const QFileInfo &file, qint64 fileSize) noexcept -> int;
 };
+
+#endif /* FILEMAN_P_HPP */

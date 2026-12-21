@@ -22,9 +22,9 @@ RUN aqt install-qt linux desktop ${QT_SPEC} linux_${QT_INSTALL_ARCH} \
         --modules debug_info qtlanguageserver qttasktree
 
 
-RUN echo "cmake --build build/ --parallel --config RelWithDebInfo" >> /root/.bash_history && \
-    echo "cmake -S . -B build/ --fresh -G'Ninja Multi-Config' -DFM_BUILD_EXAMPLES=ON && \
-cmake --build build/ --parallel --config RelWithDebInfo" >> /root/.bash_history && \
+RUN echo "cmake --build build/ --parallel" >> /root/.bash_history && \
+    echo "cmake -S . -B build/ --fresh -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DFM_BUILD_EXAMPLES=ON && \
+cmake --build build/ --parallel" >> /root/.bash_history && \
     git config --system --add safe.directory /src/
 
 LABEL maintainer="Lotconn.org"

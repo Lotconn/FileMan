@@ -1,4 +1,4 @@
-#include <private/fileman_p.hpp>
+#include "private/fileman_p.hpp"
 
 auto FileMan::rmFile(const QUrl &fileUrl) -> rm_file_t
 {

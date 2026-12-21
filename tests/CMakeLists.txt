@@ -19,7 +19,10 @@ macro(package_add_test TESTNAME)
                              PUBLIC
                                $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
                                $<INSTALL_INTERFACE:include>)
-  target_link_libraries(${TESTNAME} PRIVATE Qt::Core Qt::Test Qt::TestPrivate Lotconn::FileMan)
+  target_link_libraries(${TESTNAME}
+                        PRIVATE
+                          Qt::Core Qt::Test Qt::TestPrivate Lotconn::FileMan Lotconn::FileManPrivate
+  )
   target_link_options(${TESTNAME} PRIVATE "${link_flags}")
   add_test(NAME ${TESTNAME} COMMAND ${CMAKE_COMMAND} -E env $<TARGET_FILE:${TESTNAME}>)
 
@@ -214,6 +217,8 @@ package_add_test(test-refreshStore smokeTest/publicMethods/test-refreshStore.cpp
 
 package_add_test(unitTest-add_file_t unitTests/tst_add_file_t.hpp unitTests/tst_add_file_t.cpp)
 package_add_test(unitTest-rm_file_t unitTests/tst_rm_file_t.hpp unitTests/tst_rm_file_t.cpp)
+package_add_test(unitTest-FileManPrivateData unitTests/tst_FileManPrivateData.hpp
+                 unitTests/tst_FileManPrivateData.cpp)
 qml_add_module_test(unitTestsQmlModule qmlUnitTests/main_module.cpp)
 qml_add_rootctx_test(unitTestsQmlRootCtx qmlUnitTests/main_rootCtx.cpp)
 
