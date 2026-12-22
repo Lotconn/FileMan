@@ -17,6 +17,8 @@ include(CMakeDependentOption)
 include(CMakePrintHelpers)
 include(CMakePackageConfigHelpers)
 
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/FileManConfigHelpers.cmake)
+
 ####################################################################################################
 # Global variables #################################################################################
 
@@ -54,52 +56,13 @@ endif()
 
 check_ipo_supported(RESULT ipo_supported OUTPUT ipo_check_output)
 
-set(cf_protection_flag -fcf-protection=none)
-set(cf_protection_flag_msvc "")
-if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|amd64")
-  message(STATUS "Enabling Intel CET for x86_64/amd64")
-  set(cf_protection_flag -fcf-protection)
-  set(cf_protection_flag_msvc /guard:cf)
-endif()
+unset(cf_protection_flag CACHE)
+unset(cf_protection_flag_msvc CACHE)
+fm_internal_enable_cf_protection(cf_protection_flag cf_protection_flag_msvc)
 
-set(compile_flags "")
-set(linker_flags "")
-if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL MSVC OR CMAKE_CXX_COMPILER_ID STREQUAL MSVC)
-  set(compile_flags /EHsc /GS /Oy- /W3 "${cf_protection_flag_msvc}")
-  # MSVC / clang-cl linker hardening
-  set(linker_flags "${cf_protection_flag_msvc}")
-
-elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
-  set(compile_flags
-      -Wall
-      -Wextra
-      -Wp,-D_FORTIFY_SOURCE=3
-      -Wp,-D_GLIBCXX_ASSERTIONS
-      -fexceptions
-      -fstack-protector-strong
-      -fasynchronous-unwind-tables
-      -fstack-clash-protection
-      "${cf_protection_flag}"
-      -mno-omit-leaf-frame-pointer
-      -pipe)
-
-  # necessary because ld fails to link on clang+llvm
-  if(CMAKE_CXX_COMPILER_ID STREQUAL Clang)
-    set(linker_flags -fuse-ld=lld)
-  endif()
-
-  if(CMAKE_BUILD_TYPE MATCHES "^(Debug|RelWithDebInfo)$")
-    list(APPEND compile_flags -grecord-gcc-switches)
-
-    if(CMAKE_BUILD_TYPE STREQUAL Debug)
-      list(APPEND compile_flags -O)
-    endif()
-  else()
-    # ELF-specific linker hardening
-    list(APPEND linker_flags LINKER:-z,relro,-z,now LINKER:--as-needed
-         LINKER:-Map=$<TARGET_PROPERTY:NAME>.map)
-  endif()
-endif()
+unset(compile_flags CACHE)
+unset(linker_flags CACHE)
+fm_internal_generate_flags(compile_flags linker_flags)
 
 set(CPACK_GENERATOR "TGZ")
 set(CPACK_PACKAGE_VENDOR "Lotconn")

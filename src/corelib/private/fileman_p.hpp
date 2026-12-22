@@ -23,8 +23,13 @@ using Qt::StringLiterals::operator""_L1;
 using Qt::StringLiterals::operator""_s;
 // NOLINTEND(*global-names-in-headers)
 
+class tst_FileManPrivateData;
+class tst_FileManPrivate;
+
 class FileManPrivateData : public QSharedData // NOLINT(*special-member-functions)
 {
+    friend tst_FileManPrivateData;
+
 public:
     FileManPrivateData()                                = default;
     FileManPrivateData(const FileManPrivateData &other) = default;
@@ -43,6 +48,8 @@ class FileManPrivate
     Q_DECLARE_PUBLIC(FileMan)
 
     FileMan *const q_ptr;
+
+    friend tst_FileManPrivate;
 
     ////////////////////////////////////////////////////////////////////////////////////////////////
     //  Types //////////////////////////////////////////////////////////////////////////////////////

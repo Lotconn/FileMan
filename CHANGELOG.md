@@ -77,6 +77,7 @@ messages for detailed descriptions.
 
 - Multiline CMake generator expressions are moved to conditional blocks since this isn't a defined
   behavior and may not work in future.
+- Some oft-used cmake command blocks were moved to separate cmake helper files under `cmake/`.
 - Exported symbols in the `FileMan` library now are versioned (i.e. `@@FileMan_M`). Version tagging
   was implemented to enforce same or newer (minor) library version usage during load time and to
   fail early on older library versions rather than lazily midway during call. On ELF binaries,
@@ -123,7 +124,8 @@ messages for detailed descriptions.
 
 - Enabling FileMan tests with `FM_BUILD_TESTS=ON` after configuring without now correctly enables
   testing with CTest.
-- Optimization enablement warning when building with Debug config do not show anymore
+- Optimization enablement warning when building with Debug config do not show anymore, however,
+  optimization is explicitly disabled when test-coverage is detected
 - In a rare edge-case where QML engine goes through module refresh cycle (i.e. destroy -> new
   construct), FileMan now doesn't cause a false fatal-abort anymore
 - Referencing `add_file_t` and `rm_file_t` after ownership transfer doesn't crash anymore
