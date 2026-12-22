@@ -82,8 +82,12 @@ auto tst_rm_file_t::metaProperties() noexcept -> void
 
     // data member attributes /////////////////////////////
 
+    static_assert(std::is_member_object_pointer_v<decltype(&rm_file_t::d)>,
+                  "This non-static class member must be available");
     static_assert(std::is_same_v<decltype(rm_file_t::d), QSharedDataPointer<FileManPrivateData>>,
                   "Member must be of the required type");
+    static_assert(sizeof(rm_file_t) == sizeof(void *),
+                  "Class size must not exceed beyond the single d-pointer");
 
     // methods attributes /////////////////////////////////
 
