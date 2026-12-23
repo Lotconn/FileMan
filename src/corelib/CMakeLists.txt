@@ -186,7 +186,7 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/global/fileman_config.hpp"
         DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/${fm_ns}/${fm_target_name}/")
 
 install(TARGETS ${fm_target_name}Private
-        EXPORT ${fm_target_name}Targets
+        EXPORT ${fm_target_name}PrivateTargets
         FILE_SET HEADERS
           EXCLUDE_FROM_ALL
           COMPONENT priv-devel
@@ -217,6 +217,33 @@ configure_package_config_file("${PROJECT_SOURCE_DIR}/cmake/${PROJECT_NAME}Templa
                               INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${fm_target_name}/"
 )
 
-install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cmake/${fm_target_name}Config.cmake"
+install(FILES
+        "${CMAKE_CURRENT_BINARY_DIR}/cmake/${fm_target_name}Config.cmake"
+        "${PROJECT_SOURCE_DIR}/cmake/${fm_target_name}PublicDependencyHelpers.cmake"
         DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${fm_target_name}/"
         COMPONENT devel)
+
+# Private package
+set(fm_private_cmake_dir "${CMAKE_INSTALL_LIBDIR}/cmake/${fm_target_name}Private")
+
+install(EXPORT ${fm_target_name}PrivateTargets
+        FILE ${fm_target_name}PrivateTargets.cmake
+        DESTINATION "${fm_private_cmake_dir}"
+        COMPONENT priv-devel
+        EXCLUDE_FROM_ALL
+        NAMESPACE "${fm_ns}::")
+
+configure_package_config_file("${PROJECT_SOURCE_DIR}/cmake/${fm_target_name}PrivateTemplateConfig.cmake.in"
+                              "${CMAKE_CURRENT_BINARY_DIR}/cmake/${fm_target_name}PrivateConfig.cmake"
+                              INSTALL_DESTINATION "${fm_private_cmake_dir}")
+
+write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/cmake/${fm_target_name}PrivateConfigVersion.cmake"
+                                 VERSION ${PROJECT_VERSION}
+                                 COMPATIBILITY SameMajorVersion)
+
+install(FILES
+        "${CMAKE_CURRENT_BINARY_DIR}/cmake/${fm_target_name}PrivateConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/cmake/${fm_target_name}PrivateConfigVersion.cmake"
+        DESTINATION "${fm_private_cmake_dir}"
+        COMPONENT priv-devel
+        EXCLUDE_FROM_ALL)

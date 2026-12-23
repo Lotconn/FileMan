@@ -92,11 +92,13 @@ messages for detailed descriptions.
 - Consumers can opt to use some curated static methods of the `FileManPrivate` class by including
   the `private/fileman_p.hpp` header but without any stability, behavior or availability guarantees.
   These methods carry the `@@FileMan_M.n_PRIVATE_API` version.
-- The private class now makes up the `FileManPrivate` interface library, which is privately linked
-  with and exported for the `FileMan` library target as `Lotconn::FileManPrivate`. The header and
-  the source is now visible only to the `FileMan` target when building it. Headers are installed at
+- The private class now makes up the `FileManPrivate` interface library and the `Private` component
+  as a separate package, which is privately linked with and exported for the `FileMan` library
+  target as `Lotconn::FileManPrivate`. The header and the source is now visible only to the
+  `FileMan` target when building it. Headers are installed at
   `<prefix>/include/Lotconn/FileMan/M.n.p/FileMan/private/fileman_p.hpp` with separate `priv-devel`
-  component excluded from the default all.
+  component excluded from the default all. A warning so is issued when using the `Private` component
+  in cmake.
 - All PIMPL data class types now use the common `FileManPrivateData` class
 - The singleton instance was made thread-safe on assignments and checks, and the memory ordering was
   defined more tightly. The latter assures predictable instance managment even on platforms with

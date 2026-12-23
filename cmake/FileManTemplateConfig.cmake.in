@@ -1,5 +1,16 @@
+@PACKAGE_INIT@
+
 include(CMakeFindDependencyMacro)
 
 find_dependency(Qt6 REQUIRED COMPONENTS Core Qml)
 
+include("${CMAKE_CURRENT_LIST_DIR}/@fm_target_name@PublicDependencyHelpers.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/@fm_target_name@Targets.cmake")
+
+if("Private" IN_LIST ${CMAKE_FIND_PACKAGE_NAME}_FIND_COMPONENTS OR FM_FIND_PRIVATE_MODULE)
+  find_package(@fm_target_name@Private @PROJECT_VERSION@ EXACT QUIET CONFIG
+               PATHS "${CMAKE_CURRENT_LIST_DIR}/.." NO_DEFAULT_PATH)
+  set(${CMAKE_FIND_PACKAGE_NAME}_Private_FOUND ${@fm_target_name@Private_FOUND})
+endif()
+
+check_required_components(@fm_target_name@)
