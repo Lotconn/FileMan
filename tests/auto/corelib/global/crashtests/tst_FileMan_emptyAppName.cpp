@@ -1,4 +1,4 @@
-#include <test-common.hpp>
+#include "test-common.hpp"
 
 int main(int /*argc*/, char * /*argv*/[])
 {

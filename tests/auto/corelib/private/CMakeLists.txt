@@ -1,0 +1,1 @@
+fm_internal_add_test(tst_FileManPrivateData SOURCES tst_FileManPrivateData.cpp)
