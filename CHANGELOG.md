@@ -77,7 +77,8 @@ messages for detailed descriptions.
 
 - Multiline CMake generator expressions are moved to conditional blocks since this isn't a defined
   behavior and may not work in future.
-- Some oft-used cmake command blocks were moved to separate cmake helper files under `cmake/`.
+- Some oft-used cmake command blocks were moved to separate cmake helper files under `cmake/` and
+  were defined as macros.
 - Exported symbols in the `FileMan` library now are versioned (i.e. `@@FileMan_M`). Version tagging
   was implemented to enforce same or newer (minor) library version usage during load time and to
   fail early on older library versions rather than lazily midway during call. On ELF binaries,

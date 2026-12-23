@@ -109,8 +109,8 @@ target_include_directories(${fm_target_name}
 
 target_include_directories(${fm_target_name}Private
                            INTERFACE
-                             $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/>
-                             $<INSTALL_INTERFACE:include/${fm_ns}/${fm_target_name}/${PROJECT_VERSION}/${fm_target_name}/private/>
+                             $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+                             $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/${fm_ns}/${fm_target_name}/${PROJECT_VERSION}/${fm_target_name}/private/>
 )
 
 target_link_libraries(${fm_target_name} PUBLIC Qt::Core Qt::Qml)

@@ -1,3 +1,11 @@
+macro(fm_internal_generate_test_flags __COMPILE_FLAGS)
+  if(compile_msvc)
+    list(APPEND ${__COMPILE_FLAGS} /WE4834)
+  else()
+    list(APPEND ${__COMPILE_FLAGS} -Werror=unused-result -Wno-self-assign-overloaded -Wno-self-move)
+  endif()
+endmacro()
+
 macro(fm_internal_add_test TESTNAME)
   cmake_parse_arguments(_FM_TEST "" "" "SOURCES" ${ARGN})
 
@@ -9,7 +17,18 @@ macro(fm_internal_add_test TESTNAME)
   qt_add_executable(${TESTNAME} ${_FM_TEST_SOURCES})
   qt_generate_deploy_app_script(TARGET ${TESTNAME} OUTPUT_SCRIPT deploy_script
                                 NO_UNSUPPORTED_PLATFORM_ERROR)
-  set_target_properties(${TESTNAME} PROPERTIES WIN32_EXECUTABLE TRUE MACOSX_BUNDLE TRUE)
+  # fmt: off
+  set_target_properties(${TESTNAME}
+                        PROPERTIES
+                          CXX_EXTENSIONS OFF
+                          CXX_STANDARD 20
+                          CXX_STANDARD_REQUIRED ON
+                          CXX_VISIBILITY_PRESET hidden
+                          VISIBILITY_INLINES_HIDDEN ON
+                          WIN32_EXECUTABLE TRUE
+                          MACOSX_BUNDLE TRUE)
+  # fmt: on
+  fm_internal_generate_test_flags(compile_flags)
   target_compile_options(${TESTNAME} PRIVATE "${compile_flags}")
   target_link_libraries(${TESTNAME}
                         PRIVATE
@@ -35,6 +54,17 @@ macro(fm_internal_add_test_qml_module TESTNAME)
   string(REGEX REPLACE "^.*-" "" uri_name ${TESTNAME})
   qt_add_executable(${TESTNAME} ${_FM_TEST_SOURCES})
   qt_add_qml_module(${TESTNAME} URI ${uri_name} DEPENDENCIES Lotconn.FileMan)
+  # fmt: off
+  set_target_properties(${TESTNAME}
+                        PROPERTIES
+                          CXX_EXTENSIONS OFF
+                          CXX_STANDARD 20
+                          CXX_STANDARD_REQUIRED ON
+                          CXX_VISIBILITY_PRESET hidden
+                          VISIBILITY_INLINES_HIDDEN ON
+                          WIN32_EXECUTABLE TRUE
+                          MACOSX_BUNDLE TRUE)
+  # fmt: on
   target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest)
 
   get_target_property(fm_plugin_type Lotconn::FileMan TYPE)
@@ -61,6 +91,17 @@ macro(fm_internal_add_test_qml_rootctx TESTNAME)
   endif()
 
   qt_add_executable(${TESTNAME} ${_FM_TEST_SOURCES})
+  # fmt: off
+  set_target_properties(${TESTNAME}
+                        PROPERTIES
+                          CXX_EXTENSIONS OFF
+                          CXX_STANDARD 20
+                          CXX_STANDARD_REQUIRED ON
+                          CXX_VISIBILITY_PRESET hidden
+                          VISIBILITY_INLINES_HIDDEN ON
+                          WIN32_EXECUTABLE TRUE
+                          MACOSX_BUNDLE TRUE)
+  # fmt: on
   target_compile_options(${TESTNAME} PRIVATE "${compile_flags}")
   target_link_libraries(${TESTNAME} PRIVATE Qt::Qml Qt::QuickTest Lotconn::FileMan)
   target_link_options(${TESTNAME} PRIVATE "${linker_flags}")

@@ -1,5 +1,6 @@
 fm_internal_add_test(tst_add_file_t SOURCES tst_add_file_t.cpp)
 fm_internal_add_test(tst_rm_file_t SOURCES tst_rm_file_t.cpp)
+fm_internal_add_test(tst_FileMan SOURCES tst_FileMan.cpp)
 
 fm_internal_add_test(tst_FileMan_destroyInstance SOURCES crashtests/tst_FileMan_destroyInstance.cpp)
 set_tests_properties(tst_FileMan_destroyInstance

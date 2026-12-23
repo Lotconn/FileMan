@@ -16,6 +16,7 @@ macro(fm_internal_generate_flags __COMPILE_FLAGS __LINK_FLAGS)
   fm_internal_enable_cf_protection(cf_protection_flag cf_protection_flag_msvc)
 
   if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL MSVC OR CMAKE_CXX_COMPILER_ID STREQUAL MSVC)
+    set(compiler_msvc TRUE)
     set(${__COMPILE_FLAGS} /EHsc /GS /Oy- /W3 "${__CF_PROTECTION_FLAG_MSVC}")
     # MSVC / clang-cl linker hardening
     set(${__LINK_FLAGS} "${cf_protection_flag_msvc}")
@@ -24,6 +25,7 @@ macro(fm_internal_generate_flags __COMPILE_FLAGS __LINK_FLAGS)
     set(${__COMPILE_FLAGS}
         -Wall
         -Wextra
+        -pedantic
         -Wp,-D_FORTIFY_SOURCE=3
         -Wp,-D_GLIBCXX_ASSERTIONS
         -fexceptions
@@ -36,7 +38,10 @@ macro(fm_internal_generate_flags __COMPILE_FLAGS __LINK_FLAGS)
 
     # necessary because ld fails to link on clang+llvm
     if(CMAKE_CXX_COMPILER_ID STREQUAL Clang)
+      set(compiler_clang TRUE)
       set(${__LINK_FLAGS} -fuse-ld=lld)
+    else()
+      set(compiler_gcc TRUE)
     endif()
 
     if(CMAKE_BUILD_TYPE MATCHES "^(Debug|RelWithDebInfo)$")
